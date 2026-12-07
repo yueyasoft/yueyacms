@@ -1,0 +1,14 @@
+# 编译产物，用 编译.bat 随时能重新生成
+target/
+
+# 数据库账号密码，不进仓库
+config/application.yml
+
+# https 证书和私钥，不进仓库
+cert/
+
+# 对标产品的资料，不是本项目的代码
+对标/
+
+# Claude Code 在本机用的文件
+.claude/

@@ -1,0 +1,163 @@
+package com.kaifa.cms.content.query;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
+
+import org.springframework.stereotype.Service;
+
+import com.kaifa.cms.common.PageResult;
+import com.kaifa.cms.common.StringUtils;
+import com.kaifa.cms.content.category.Category;
+import com.kaifa.cms.content.field.SiteTables;
+import com.kaifa.cms.content.item.Content;
+import com.kaifa.cms.content.item.ContentRef;
+import com.kaifa.cms.content.item.ContentService;
+
+/**
+ * 模板里"调用内容"的实现：按条件找出一批已发布的内容。
+ * 先在各栏目自己的数据表里找出是第几号，再把内容取出来。
+ * <p>
+ * 最新、浏览量最多：每个栏目各取前几条（走索引，只读前几条），几个栏目的合起来再排一次取前几条。
+ * 随机：每次调用都独立地抽。不让数据库对整个栏目做随机排序（内容多了会很慢），
+ * 而是随机挑一个编号，取它后面最近的那一条，一条一条地抽，每次都是按编号直接定位。
+ * 按标签找：标签下的内容本来就是一小部分，直接在这一小部分里排。
+ */
+@Service
+public class ContentQueryService {
+
+    /** 随机抽的时候，最多试"要取的条数 × 这个倍数"次（会抽到重复的、被排除的，要多试几次） */
+    private static final int RANDOM_ATTEMPT_FACTOR = 5;
+    private static final Comparator<ContentRef> LATEST_FIRST = Comparator
+            .comparing(ContentRef::getPublishAt, Comparator.reverseOrder())
+            .thenComparing(ContentRef::getContentId, Comparator.reverseOrder());
+    private static final Comparator<ContentRef> HOTTEST_FIRST = Comparator
+            .comparing(ContentRef::getViews, Comparator.reverseOrder())
+            .thenComparing(ContentRef::getContentId, Comparator.reverseOrder());
+
+    private final ContentQueryMapper queryMapper;
+    private final ContentService contentService;
+    private final SiteTables siteTables;
+
+    public ContentQueryService(ContentQueryMapper queryMapper, ContentService contentService,
+            SiteTables siteTables) {
+        this.queryMapper = queryMapper;
+        this.contentService = contentService;
+        this.siteTables = siteTables;
+    }
+
+    /** 按条件取一批已发布的内容。取不到那么多条就有多少给多少。query 里的栏目要是同一个站点的 */
+    public List<Content> list(ContentQuery query) {
+        if (query.getCategories().isEmpty()) {
+            return List.of();
+        }
+        List<ContentRef> refs;
+        if (query.getTagIds() != null) {
+            refs = byTags(query);
+        } else if (query.getOrder() == ContentOrder.RANDOM) {
+            refs = random(query);
+        } else {
+            refs = top(query);
+        }
+        return contentService.byRefs(refs, query.getCategories());
+    }
+
+    /**
+     * 站内搜索：在指定的几个栏目里找标题含有 keyword 的已发布内容，新发布的在前，取其中一页。
+     * keyword 是空的、或者一个栏目都没有，结果就是空的。
+     */
+    public PageResult<Content> searchByTitle(List<Category> categories, String keyword, int page, int pageSize) {
+        if (categories.isEmpty() || keyword == null || keyword.isBlank()) {
+            return new PageResult<>(List.of(), 1, pageSize, 0);
+        }
+        String pattern = StringUtils.likePattern(keyword);
+        long total = queryMapper.countByTitle(categories, pattern);
+        int validPage = PageResult.clampPage(page, pageSize, total);
+        List<ContentRef> refs = queryMapper.findByTitle(categories, pattern,
+                PageResult.offset(validPage, pageSize), pageSize);
+        return new PageResult<>(contentService.byRefs(refs, categories), validPage, pageSize, total);
+    }
+
+    private List<ContentRef> byTags(ContentQuery query) {
+        if (query.getTagIds().isEmpty()) {
+            return List.of();
+        }
+        String relation = siteTables.tagRelation(query.getCategories().get(0).getSiteId());
+        return queryMapper.findByTags(relation, query, query.getCategories(), query.getOrder().getCode(),
+                query.getCount());
+    }
+
+    /** 最新或浏览量最多：每个栏目各取前 count 条，合起来再排一次，取前 count 条 */
+    private List<ContentRef> top(ContentQuery query) {
+        boolean hottest = query.getOrder() == ContentOrder.HOT;
+        List<ContentRef> merged = new ArrayList<>();
+        for (Category category : query.getCategories()) {
+            Long excludeId = query.excludeIdIn(category.getId());
+            merged.addAll(hottest
+                    ? queryMapper.findHottest(category.getTableName(), category.getId(), query, excludeId,
+                            query.getCount())
+                    : queryMapper.findLatest(category.getTableName(), category.getId(), query, excludeId,
+                            query.getCount()));
+        }
+        merged.sort(hottest ? HOTTEST_FIRST : LATEST_FIRST);
+        return merged.size() > query.getCount() ? merged.subList(0, query.getCount()) : merged;
+    }
+
+    /**
+     * 随机取。先看每个栏目的内容编号从几号到几号，编号范围大的栏目被抽中的机会也大；
+     * 每次挑一个栏目、在它的编号范围里随机挑一个数，取这个数后面最近的那一条。
+     */
+    private List<ContentRef> random(ContentQuery query) {
+        List<IdRange> ranges = new ArrayList<>();
+        long totalSpan = 0;
+        for (Category category : query.getCategories()) {
+            Long minId = queryMapper.findMinId(category.getTableName(), category.getId());
+            Long maxId = queryMapper.findMaxId(category.getTableName(), category.getId());
+            if (minId != null && maxId != null) {
+                ranges.add(new IdRange(category.getTableName(), category.getId(), minId, maxId));
+                totalSpan += maxId - minId + 1;
+            }
+        }
+        Map<String, ContentRef> picked = new LinkedHashMap<>();
+        if (ranges.isEmpty()) {
+            return List.of();
+        }
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        int attempts = query.getCount() * RANDOM_ATTEMPT_FACTOR;
+        for (int i = 0; i < attempts && picked.size() < query.getCount(); i++) {
+            IdRange range = pickRange(ranges, random.nextLong(totalSpan));
+            long fromId = random.nextLong(range.minId(), range.maxId() + 1);
+            Long excludeId = query.excludeIdIn(range.categoryId());
+            ContentRef ref = queryMapper.findFirstFrom(range.table(), range.categoryId(), fromId, query,
+                    excludeId);
+            if (ref == null) {
+                // 这个数后面没有符合条件的了，从这个栏目的头上找
+                ref = queryMapper.findFirstFrom(range.table(), range.categoryId(), range.minId(), query,
+                        excludeId);
+            }
+            if (ref != null) {
+                picked.putIfAbsent(ref.getCategoryId() + ":" + ref.getContentId(), ref);
+            }
+        }
+        return new ArrayList<>(picked.values());
+    }
+
+    /** position 是 0 到"全部栏目编号范围加起来"之间的一个数，落在哪个栏目的范围里就挑哪个栏目 */
+    private IdRange pickRange(List<IdRange> ranges, long position) {
+        long passed = 0;
+        for (IdRange range : ranges) {
+            passed += range.maxId() - range.minId() + 1;
+            if (position < passed) {
+                return range;
+            }
+        }
+        return ranges.get(ranges.size() - 1);
+    }
+
+    /** 一个栏目的数据表里内容的编号范围 */
+    private record IdRange(String table, int categoryId, long minId, long maxId) {
+    }
+}

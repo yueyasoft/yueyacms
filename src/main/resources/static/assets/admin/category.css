@@ -1,0 +1,640 @@
+/* 栏目管理页的样式：搜索框、表格里的图标和开关、翻页条、公用模板卡片；模板管理页也用它。在先加载的 shell.css 后面加载。 */
+
+/* ---------- 栏目管理：最下面的公用模板卡片 ---------- */
+
+/* 卡片和上面的栏目列表一样宽 */
+.cat-cards {
+    margin-top: 22px;
+}
+
+.cat-card {
+    display: flex;
+    gap: 18px;
+    padding: 22px 24px 24px;
+    background: #fff;
+    border: 1px solid var(--shell-border);
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.cat-card-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.cat-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+/* 标题左边一条蓝色竖线 */
+.cat-card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 6px 0 0;
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.cat-card-title::before {
+    content: "";
+    width: 4px;
+    height: 18px;
+    background: var(--shell-blue);
+    border-radius: 2px;
+}
+
+.cat-card-hint {
+    margin: 8px 0 0;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--shell-muted);
+}
+
+/* 模板名称排成几段蓝色链接 */
+.cat-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    margin-top: 18px;
+}
+
+.cat-links a {
+    font-size: 14px;
+}
+
+/* 卡片里的小按钮：白底蓝边 */
+.btn-outline-primary {
+    flex: none;
+    padding: 6px 14px;
+    font-size: 14px;
+    color: var(--shell-blue);
+    background: #fff;
+    border: 1px solid #c7d4ff;
+    border-radius: 6px;
+}
+
+.btn-outline-primary:hover {
+    color: var(--shell-blue-dark);
+    background: #f3f6ff;
+    border-color: #aabfff;
+}
+
+/* "新建公用模板"平时只是一个按钮，点开才出现填名字的输入框 */
+.new-shared {
+    flex: none;
+    text-align: right;
+}
+
+.new-shared summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+.new-shared summary::-webkit-details-marker {
+    display: none;
+}
+
+.new-shared-form {
+    margin-top: 10px;
+}
+
+.new-shared-form .form-input {
+    width: 180px;
+    padding: 5px 8px;
+}
+
+.cat-card-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.cat-card-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 18px;
+    font-size: 14px;
+    color: #334155;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.cat-card-actions .btn:hover {
+    color: var(--shell-blue);
+    border-color: #c7d4ff;
+}
+
+.cat-card-actions .btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* 选文件用的 label 也要像按钮一样能点 */
+.cat-card-actions label.btn {
+    cursor: pointer;
+}
+
+/* 已经有栏目时，"导入栏目"点不了 */
+.cat-card-actions .disabled-btn {
+    color: #a8b0bf;
+    background: #f8fafc;
+    border-color: #edf0f6;
+    cursor: not-allowed;
+}
+
+/* ---------- 栏目管理：搜索框 + 新建按钮 ---------- */
+
+.cat-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.cat-search {
+    display: flex;
+    align-items: center;
+    width: 340px;
+    padding: 2px 4px 2px 14px;
+    background: #fff;
+    border: 1px solid #e5e9f2;
+    border-radius: 10px;
+}
+
+.cat-search:focus-within {
+    border-color: #aabfff;
+    box-shadow: 0 0 0 3px rgba(59, 91, 253, 0.1);
+}
+
+.cat-search input {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #1f2937;
+    background: none;
+    border: 0;
+    outline: none;
+}
+
+.cat-search input::placeholder {
+    color: #9aa4b5;
+}
+
+.cat-search button {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    color: #94a3b8;
+    background: none;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.cat-search button:hover {
+    color: var(--shell-blue);
+    background: #f3f6ff;
+}
+
+.cat-search svg {
+    width: 18px;
+    height: 18px;
+}
+
+.cat-toolbar .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 18px;
+    border-radius: 8px;
+    background: var(--shell-blue);
+    border-color: var(--shell-blue);
+    box-shadow: 0 6px 14px rgba(59, 91, 253, 0.25);
+}
+
+.cat-toolbar .btn-primary:hover {
+    background: var(--shell-blue-dark);
+    border-color: var(--shell-blue-dark);
+}
+
+/* ---------- 栏目管理：表格 ---------- */
+
+.cat-table-wrap {
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--shell-border);
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 26px rgba(15, 23, 42, 0.04);
+}
+
+.cat-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+/* 行排得紧一点、字小一点，一屏能多看些栏目 */
+.cat-table th,
+.cat-table td {
+    padding: 7px 18px;
+    font-size: 13px;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.cat-table th {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    font-weight: normal;
+    color: var(--shell-muted);
+    background: #fafbfe;
+    border-bottom: 1px solid var(--shell-border);
+}
+
+.cat-table td {
+    border-bottom: 1px solid #f1f4f9;
+}
+
+.cat-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.cat-table tbody tr:hover {
+    background: #fafbff;
+}
+
+.cat-table .table-empty {
+    padding: 44px 18px;
+    font-size: 14px;
+    color: var(--shell-muted);
+}
+
+/* 栏目名称那一格：只有名称，类型在后面的类型列里 */
+.cat-name-title {
+    font-size: 13px;
+}
+
+.cat-url {
+    color: #475569;
+}
+
+/* 下级栏目名称前面的拐角，看出它挂在上面那个大栏目下 */
+.cat-child-mark {
+    margin: 0 6px 0 4px;
+    color: #94a3b8;
+}
+
+.cat-sort {
+    color: #475569;
+}
+
+/* 操作那一列：蓝色的几个字，删除是红的。不放两行，宁可把这一列撑宽 */
+.cat-table th:last-child,
+.cat-actions {
+    white-space: nowrap;
+}
+
+.cat-actions a,
+.cat-actions button {
+    margin-right: 16px;
+    font-size: 13px;
+}
+
+.cat-actions a:last-child,
+.cat-actions form {
+    margin-right: 0;
+}
+
+/* 删除按钮包在表单里，表单要跟链接排在同一行 */
+.cat-actions form {
+    display: inline;
+    margin: 0;
+}
+
+.cat-actions .danger {
+    color: #ef4444;
+}
+
+/* ---------- 模板管理：新建那一行、没人用的模板 ---------- */
+
+.tpl-create {
+    margin-bottom: 16px;
+}
+
+.tpl-create .form-input {
+    width: 220px;
+}
+
+.tpl-unused {
+    color: var(--shell-muted);
+}
+
+/* ---------- 显示开关 ---------- */
+
+.switch-form {
+    display: block;
+    margin: 0;
+}
+
+.switch {
+    position: relative;
+    display: block;
+    width: 32px;
+    height: 18px;
+    cursor: pointer;
+}
+
+.switch input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.switch-track {
+    position: absolute;
+    inset: 0;
+    background: #cbd5e1;
+    border-radius: 23px;
+    transition: background 0.2s;
+}
+
+.switch-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+    transition: left 0.2s;
+}
+
+.switch input:checked ~ .switch-track {
+    background: #22c55e;
+}
+
+.switch input:checked ~ .switch-thumb {
+    left: 16px;
+}
+
+.switch input:focus-visible ~ .switch-track {
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+}
+
+/* ---------- 翻页条 ---------- */
+
+.cat-pager {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 18px;
+    font-size: 14px;
+    color: var(--shell-muted);
+}
+
+.cat-pager form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+.cat-pager select {
+    height: 34px;
+    padding: 0 8px;
+    font-size: 14px;
+    color: #334155;
+    background: #fff;
+    border: 1px solid #e5e9f2;
+    border-radius: 8px;
+}
+
+.pager-btn {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+    color: #64748b;
+    background: #fff;
+    border: 1px solid #e5e9f2;
+    border-radius: 8px;
+}
+
+.pager-btn:hover {
+    color: var(--shell-blue);
+    border-color: #c7d4ff;
+}
+
+.pager-btn.disabled {
+    color: #cbd5e1;
+    pointer-events: none;
+}
+
+.pager-current {
+    min-width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    font-weight: bold;
+    color: var(--shell-blue);
+    background: #eef2ff;
+    border-radius: 8px;
+}
+
+.pager-jump {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pager-jump input {
+    width: 48px;
+    height: 34px;
+    padding: 0 6px;
+    font-size: 14px;
+    font-family: inherit;
+    text-align: center;
+    color: #1f2937;
+    background: #fff;
+    border: 1px solid #e5e9f2;
+    border-radius: 8px;
+}
+
+/* ---------- 修改、新增栏目用的弹层 ---------- */
+
+.admin-dialog {
+    width: 560px;
+    max-width: calc(100vw - 32px);
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+}
+
+.admin-dialog::backdrop {
+    background: rgba(15, 23, 42, 0.45);
+}
+
+.admin-dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--shell-border);
+}
+
+.admin-dialog-title {
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.admin-dialog-close {
+    width: 30px;
+    height: 30px;
+    font-size: 20px;
+    line-height: 1;
+    color: #94a3b8;
+    background: none;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.admin-dialog-close:hover {
+    color: #334155;
+    background: #f1f5f9;
+}
+
+.admin-dialog-body {
+    max-height: calc(100vh - 160px);
+    padding: 18px 20px 20px;
+    overflow-y: auto;
+}
+
+.admin-dialog-body .form {
+    max-width: none;
+}
+
+.admin-dialog-loading {
+    margin: 20px 0;
+    text-align: center;
+    color: var(--shell-muted);
+}
+
+/* ---------- 窄屏：表格只留名称、开关和操作 ---------- */
+
+@media (max-width: 820px) {
+    .cat-toolbar {
+        flex-wrap: wrap;
+    }
+
+    .cat-search {
+        width: 100%;
+    }
+
+    .cat-table th,
+    .cat-table td {
+        padding: 12px 10px;
+    }
+
+    /* 类型、网址、排序这三列在手机上不显示，省出地方给栏目名称 */
+    .cat-table th:nth-child(2),
+    .cat-table td:nth-child(2),
+    .cat-table th:nth-child(3),
+    .cat-table td:nth-child(3),
+    .cat-table th:nth-child(4),
+    .cat-table td:nth-child(4) {
+        display: none;
+    }
+
+    .cat-name-title {
+        font-size: 14px;
+    }
+
+    /* 手机上操作太多，允许折成两行，别把栏目名称挤成一列字 */
+    .cat-actions {
+        white-space: normal;
+    }
+
+    .cat-actions a,
+    .cat-actions button {
+        display: inline-block;
+        margin: 0 10px 4px 0;
+    }
+}
+
+/* ---------- 栏目的导出、导入 ---------- */
+
+/* 工具栏右边的几个按钮排一起 */
+.cat-toolbar-buttons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.pack-hint {
+    margin: 0 0 12px;
+}
+
+.pack-title {
+    margin: 22px 0 10px;
+    font-size: 15px;
+}
+
+.cat-table .pack-check {
+    width: 44px;
+}
+
+.pack-files {
+    font-size: 12px;
+    color: var(--shell-muted);
+    word-break: break-all;
+}
+
+.pack-theme {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid var(--shell-border);
+    border-radius: 8px;
+}
+
+.pack-theme label,
+.pack-overwrite {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.pack-overwrite {
+    margin-left: 10px;
+}
+
+.pack-used {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--shell-muted);
+}
+
+.pack-upload {
+    max-width: 560px;
+}

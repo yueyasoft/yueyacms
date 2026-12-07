@@ -1,0 +1,86 @@
+# 程序自身的固定设置。数据库账号密码不写在这里，写在根目录的 config/application.yml
+server:
+  # http 的端口。80 是默认端口，访问时不用写端口：http://域名/。被别的程序占着就启动不了，
+  # 那就在 config/application.yml 里写上 server.port 换一个（例如 8081），访问时带上端口
+  port: 80
+  servlet:
+    session:
+      timeout: 2h
+      # 会话编号只放在浏览器的 Cookie 里，不出现在网址上
+      tracking-modes: cookie
+      cookie:
+        http-only: true
+        same-site: lax
+
+cms:
+  # 各站点的页面模板存放的文件夹，相对于程序启动时所在的目录。模板文件名以站点的域名开头，访客读不到这里面的文件
+  template-dir: template
+  # 静态目录，相对于程序启动时所在的目录。访客能读到的文件全在这里，别处没有：
+  # 每个站点在里面有一个以域名命名的文件夹，生成的页面、上传的图片和附件（upload）、样式（theme）、前台脚本（assets）都在它下面
+  static-dir: jingtai
+  # 后台发布、修改、下线、删除一条内容以后，所在栏目和相关标签的列表页马上重新生成前几页。
+  # 后面的页不动，到「生成静态」点「生成栏目」「生成标签」时再全部生成
+  quick-list-pages: 2
+  # https 的端口。443 是默认端口，访问时不用写端口：https://域名/。在站点管理里给站点传了证书才会打开，
+  # 一张证书都没有时不占这个端口
+  https-port: 443
+  # https 证书存放的文件夹，相对于程序启动时所在的目录。每个开了 https 的站点在里面有一个以域名命名的文件夹。
+  # 访客读不到这里面的文件
+  cert-dir: cert
+  # 默认站点（我们的官网）的栏目、内容数据所在的文件夹，相对于程序启动时所在的目录。
+  # 在开发电脑上用 导出默认站点.bat 导出；全新安装第一次启动时把里面的数据写进数据库，以后不再用它
+  default-site-dir: default-site
+  login:
+    # 后台登录：同一个 IP 或同一个账号输错几次以后要填验证码（0 表示每次都要填）
+    captcha-after: 1
+    # 同一个 IP 输错几次就锁住、锁多少分钟。锁住期间这个 IP 不能登录，也不能在「修改密码」里核对原密码。
+    # 次数记在程序内存里，程序重启后清零
+    max-failures: 5
+    lock-minutes: 15
+  stat:
+    # 访问统计的访问日志、访客记录留多少天，过期的每天凌晨删掉。每天算好的统计数一直留着。
+    # 访问日志里记着访客的 IP，属于个人信息，不要留太久
+    keep-days: 90
+
+spring:
+  # 数据库改动按编号执行（Flyway）。改动文件放在 db/migration，文件名是 V编号__说明.sql。
+  # 1 号建好全部公用的表；以后要改数据库，新增 2 号、3 号……
+  # 规矩：1. 改数据库只能新增编号文件，不能手动改库；2. 发布过的旧文件不能再改；3. 一个文件只做一件小事。
+  # 执行到第几号记在数据库的 flyway_schema_history 表里，每次启动只补上还没执行的编号。
+  # 库里已经有别的表、却没有这张记录表时，程序不启动，免得和别的程序的表混在一起
+  flyway:
+    # 程序不建库，库要自己先建好
+    create-schemas: false
+  servlet:
+    multipart:
+      # 比程序里限制的略大（图片 5MB、附件 100MB，整站数据包 2GB），这样超限时用户看到的是程序给的中文提示
+      max-file-size: 2049MB
+      max-request-size: 2050MB
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          # 程序自带的样式、脚本（/assets 下的）每次用之前都让浏览器先问一句变了没有，没变就接着用它存的那份。
+          # 不设的话，程序更新以后浏览器还拿旧的样式配新的页面，页面会乱
+          no-cache: true
+  freemarker:
+    # 让模板里能读到拦截器放进请求里的数据（当前登录人、菜单）
+    expose-request-attributes: true
+    # 模板里用 rc.contextPath 取网站根路径
+    request-context-attribute: rc
+    settings:
+      # 数字原样输出，不加千位分隔的逗号（否则编号 1234 会变成 1,234）
+      number_format: computer
+      # 模板可以在后台在线修改，所以不允许模板里凭类名新建程序对象（那样等于能在服务器上执行任意代码）
+      new_builtin_class_resolver: allows_nothing
+      # 模板运行出错时（比如用了不存在的字段），访客看到的是统一的出错页；
+      # 不设这一项的话，程序内部的出错信息会直接显示在网页上
+      template_exception_handler: rethrow
+      # 模板运行出错时页面引擎自己不再往运行记录里写一遍：出错的原因程序会交给该看的人
+      # （后台页面出错照常记进运行记录，生成静态页面出错显示在「生成静态」页面上），不然整批生成时同一个错会刷出成千上万行
+      log_template_exceptions: false
+
+mybatis:
+  configuration:
+    # 数据库字段 role_id 自动对应到代码里的 roleId
+    map-underscore-to-camel-case: true
