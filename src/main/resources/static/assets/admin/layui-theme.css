@@ -1,0 +1,237 @@
+/* 把 Layui 自带的绿色主色换成后台外框的蓝色（--shell-blue，定义在 shell.css）。
+   Layui 没有主题变量，只能按它的类名改；这里只改后台用到的按钮、输入框、表格、弹层。
+   在 layui.css、admin.css、shell.css 后面加载。 */
+
+/* ---------- 按钮 ---------- */
+
+.layui-btn {
+    background-color: var(--shell-blue);
+    border-radius: 6px;
+}
+
+/* 白底灰边的普通按钮 */
+.layui-btn-primary {
+    color: #334155;
+    background-color: #fff;
+    border-color: #dcdfe6;
+}
+
+.layui-btn-primary:hover {
+    color: var(--shell-blue);
+    border-color: var(--shell-blue);
+}
+
+.layui-btn-danger {
+    background-color: #ef4444;
+}
+
+/* 并排的按钮由外面的 gap 隔开，不要 Layui 自己再加的左边距 */
+.layui-btn + .layui-btn {
+    margin-left: 0;
+}
+
+/* ---------- 输入框、下拉框、多行文字 ---------- */
+
+.layui-input,
+.layui-select,
+.layui-textarea {
+    border-color: #dcdfe6;
+    border-radius: 6px;
+}
+
+.layui-input:hover,
+.layui-select:hover,
+.layui-textarea:hover {
+    border-color: #c0c4cc !important;
+}
+
+.layui-input:focus,
+.layui-select:focus,
+.layui-textarea:focus {
+    outline: none;
+    border-color: var(--shell-blue) !important;
+    box-shadow: 0 0 0 3px rgba(59, 91, 253, 0.1);
+}
+
+/* 下拉框：放在 layui-form 里的由 Layui 画；没交给 Layui 的（比如栏目列表的每页条数）还是浏览器自带的，宽度占满一行 */
+.layui-select {
+    width: 100%;
+    font-size: 14px;
+    font-family: inherit;
+    color: rgba(0, 0, 0, 0.85);
+}
+
+/* 没交给 Layui 的勾选框、单选框，颜色也改成主色 */
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--shell-blue);
+}
+
+/* ---------- Layui 画的勾选框、单选框、开关、下拉框 ---------- */
+
+.layui-form-checked,
+.layui-form-checked:hover {
+    border-color: var(--shell-blue);
+}
+
+.layui-form-checked > div,
+.layui-form-checked:hover > div {
+    background-color: var(--shell-blue);
+}
+
+.layui-form-checked > i,
+.layui-form-checked:hover > i {
+    color: var(--shell-blue);
+}
+
+.layui-form-checked[lay-skin="primary"] > i {
+    border-color: var(--shell-blue) !important;
+    background-color: var(--shell-blue);
+    color: #fff;
+}
+
+.layui-form-checkbox[lay-skin="primary"]:hover > i {
+    border-color: var(--shell-blue);
+}
+
+.layui-form-radio:hover > *,
+.layui-form-radioed,
+.layui-form-radioed > i {
+    color: var(--shell-blue);
+}
+
+.layui-form-onswitch {
+    border-color: var(--shell-blue);
+    background-color: var(--shell-blue);
+}
+
+.layui-form-select dl dd.layui-this {
+    color: var(--shell-blue);
+}
+
+/* ---------- 日期时间选择器 ---------- */
+
+.layui-laydate .layui-this,
+.layui-laydate .layui-this > div {
+    background-color: var(--shell-blue) !important;
+}
+
+.layui-laydate-content td.laydate-day-now,
+.layui-laydate-footer span[lay-type="date"],
+.layui-laydate-header i:hover,
+.layui-laydate-header span:hover,
+.layui-laydate-footer span:hover {
+    color: var(--shell-blue);
+}
+
+.layui-laydate-content td.laydate-day-now::after {
+    border-color: var(--shell-blue);
+}
+
+/* ---------- 选项卡（简洁风格）、面包屑 ---------- */
+
+.layui-tab-brief > .layui-tab-title .layui-this {
+    color: var(--shell-blue);
+}
+
+.layui-tab-brief > .layui-tab-title .layui-this::after {
+    border-bottom-color: var(--shell-blue);
+}
+
+.layui-breadcrumb a:hover {
+    color: var(--shell-blue) !important;
+}
+
+/* ---------- 字段集、回到顶部 ---------- */
+
+.layui-elem-field {
+    border-color: var(--shell-border);
+    border-radius: 6px;
+}
+
+.layui-fixbar li {
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+    font-size: 24px;
+    background-color: var(--shell-blue);
+    border-radius: 8px;
+}
+
+/* ---------- 进度条、徽章 ---------- */
+
+.layui-progress-bar {
+    background-color: var(--shell-blue);
+}
+
+.layui-bg-blue {
+    background-color: var(--shell-blue) !important;
+}
+
+/* ---------- 卡片：和后台的白底面板一个样子 ---------- */
+
+.layui-card {
+    margin-bottom: 20px;
+    border: 1px solid var(--shell-border);
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.layui-card-header {
+    font-size: 15px;
+    font-weight: bold;
+    color: #1f2937;
+    border-bottom-color: var(--shell-border);
+}
+
+.layui-card-body {
+    padding: 16px 20px;
+}
+
+/* ---------- 折叠面板 ---------- */
+
+.layui-collapse {
+    border-color: var(--shell-border);
+}
+
+.layui-colla-title {
+    background-color: #f8fafc;
+}
+
+/* ---------- 表格 ---------- */
+
+.layui-table {
+    margin: 0;
+    color: #1f2937;
+}
+
+.layui-table th {
+    color: #64748b;
+    background-color: #f8fafc;
+}
+
+/* 斑马纹（表格上写 lay-even）：隔行浅底色；鼠标经过的那一行再深一点，写在后面压过斑马纹 */
+.layui-table[lay-even] tbody tr:nth-child(even) {
+    background-color: #fafbfd;
+}
+
+.layui-table tbody tr:hover,
+.layui-table[lay-even] tbody tr:hover {
+    background-color: #f1f4fb;
+}
+
+/* ---------- 弹层：确认框、提示、对话框 ---------- */
+
+.layui-layer-title {
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.layui-layer-btn .layui-layer-btn0 {
+    background-color: var(--shell-blue);
+    border-color: var(--shell-blue);
+}
+
+.layui-layer-page .layui-layer-content {
+    padding: 18px 20px;
+}

@@ -33,7 +33,10 @@
                                 var result = await window.cmsUploadImage(file);
                                 insertImage(result.url, file.name, '');
                             } catch (e) {
-                                window.alert(e.message);
+                                var message = e.message;
+                                layui.use('layer', function () {
+                                    layui.layer.msg(message, { icon: 2 });
+                                });
                             }
                         }
                     }

@@ -3,37 +3,41 @@
 <@layout.page title="生成静态" active="generate" crumbs=[{"name": "后台首页", "url": "/admin"}, {"name": "生成静态", "url": ""}]>
 
 <#-- 进度和结果，由脚本填进去。data-status-url 是脚本来问进度的地址 -->
-<div class="panel generate-status" id="generateStatus" data-status-url="${baseUrl}/status"<#if !status.exists> hidden</#if>>
+<div class="layui-card generate-status" id="generateStatus" data-status-url="${baseUrl}/status"<#if !status.exists> hidden</#if>>
+    <div class="layui-card-body">
     <div class="generate-status-title" data-role="title"></div>
-    <div class="generate-bar"><div class="generate-bar-done" data-role="bar"></div></div>
+    <div class="layui-progress layui-progress-big generate-bar"><div class="layui-progress-bar" data-role="bar"><span class="layui-progress-text" data-role="percent"></span></div></div>
     <div class="generate-status-text" data-role="text"></div>
     <ul class="generate-errors" data-role="errors"></ul>
-</div>
-
-<div class="panel">
-    <div class="generate-actions">
-        <form method="post" action="${baseUrl}/home">
-            <button type="submit" class="btn">生成首页</button>
-        </form>
-        <form method="post" action="${baseUrl}/categories">
-            <button type="submit" class="btn">生成栏目</button>
-        </form>
-        <form method="post" action="${baseUrl}/contents">
-            <button type="submit" class="btn">生成内容</button>
-        </form>
-        <form method="post" action="${baseUrl}/tags">
-            <button type="submit" class="btn">生成标签</button>
-        </form>
-        <form method="post" action="${baseUrl}/not-found">
-            <button type="submit" class="btn">生成404页面</button>
-        </form>
-        <form method="post" action="${baseUrl}/sitemap">
-            <button type="submit" class="btn">生成地图</button>
-        </form>
     </div>
 </div>
 
-<table class="table">
+<div class="layui-card">
+    <div class="layui-card-body">
+    <div class="generate-actions">
+        <form method="post" action="${baseUrl}/home">
+            <button type="submit" class="layui-btn layui-btn-primary">生成首页</button>
+        </form>
+        <form method="post" action="${baseUrl}/categories">
+            <button type="submit" class="layui-btn layui-btn-primary">生成栏目</button>
+        </form>
+        <form method="post" action="${baseUrl}/contents">
+            <button type="submit" class="layui-btn layui-btn-primary">生成内容</button>
+        </form>
+        <form method="post" action="${baseUrl}/tags">
+            <button type="submit" class="layui-btn layui-btn-primary">生成标签</button>
+        </form>
+        <form method="post" action="${baseUrl}/not-found">
+            <button type="submit" class="layui-btn layui-btn-primary">生成404页面</button>
+        </form>
+        <form method="post" action="${baseUrl}/sitemap">
+            <button type="submit" class="layui-btn layui-btn-primary">生成地图</button>
+        </form>
+    </div>
+    </div>
+</div>
+
+<table lay-even class="layui-table">
     <thead>
         <tr>
             <th>栏目名称</th>
@@ -50,10 +54,10 @@
             <td>${category.pageSize}</td>
             <td class="table-actions">
                 <form method="post" action="${baseUrl}/category/${category.id}/pages">
-                    <button type="submit" class="link-button">生成栏目页</button>
+                    <button type="submit" class="layui-btn layui-btn-xs layui-btn-primary">生成栏目页</button>
                 </form>
                 <form method="post" action="${baseUrl}/category/${category.id}/contents">
-                    <button type="submit" class="link-button">生成内容页</button>
+                    <button type="submit" class="layui-btn layui-btn-xs layui-btn-primary">生成内容页</button>
                 </form>
             </td>
         </tr>

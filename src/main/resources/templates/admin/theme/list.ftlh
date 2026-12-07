@@ -3,15 +3,17 @@
 <@layout.page title="模板图片" active="category"
     crumbs=[{"name": "后台首页", "url": "/admin"}, {"name": "模板管理", "url": "/admin/template"}, {"name": "模板图片", "url": ""}]>
 <div class="toolbar">
-    <a class="btn" href="${rc.contextPath}/admin/template">返回模板管理</a>
+    <a class="layui-btn layui-btn-primary" href="${rc.contextPath}/admin/template"><i class="layui-icon layui-icon-left"></i> 返回模板管理</a>
 </div>
-<div class="panel panel-gap">
+<div class="layui-card">
+    <div class="layui-card-body">
     <form class="inline-form" method="post" action="${baseUrl}/upload" enctype="multipart/form-data">
-        <input class="form-input" type="file" name="file" accept=".png,.jpg,.jpeg,.gif,.webp,.svg,.ico,.woff,.woff2,.ttf" required>
-        <button type="submit" class="btn btn-primary">上传</button>
+        <input class="layui-input" type="file" name="file" accept=".png,.jpg,.jpeg,.gif,.webp,.svg,.ico,.woff,.woff2,.ttf" required>
+        <button type="submit" class="layui-btn"><i class="layui-icon layui-icon-upload"></i> 上传</button>
     </form>
+    </div>
 </div>
-<table class="table">
+<table lay-even class="layui-table">
     <thead>
         <tr>
             <th>预览</th>
@@ -30,12 +32,10 @@
             <td>${file.sizeText}</td>
             <td class="table-actions">
                 <#if file.removable>
-                <form method="post" action="${baseUrl}/delete" onsubmit="return confirm('确定删除 ${file.name} 吗？模板里还在用它的话，网站上会显示不出来。');">
+                <form method="post" action="${baseUrl}/delete" data-confirm="确定删除 ${file.name} 吗？模板里还在用它的话，网站上会显示不出来。">
                     <input type="hidden" name="name" value="${file.name}">
-                    <button type="submit" class="link-button danger">删除</button>
+                    <button type="submit" class="layui-btn layui-btn-xs layui-btn-danger">删除</button>
                 </form>
-                <#else>
-                <span class="text-muted"></span>
                 </#if>
             </td>
         </tr>

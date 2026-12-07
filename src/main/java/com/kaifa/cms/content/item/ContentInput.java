@@ -15,13 +15,13 @@ public final class ContentInput {
 
     /** 栏目字段的参数名都以它开头，后面接字段的英文代号 */
     public static final String FIELD_PREFIX = "field_";
-    /** 发布时间、自定义日期时间字段统一用这个格式 */
-    public static final DateTimeFormatter INPUT_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
+    /** 发布时间、自定义日期时间字段填回表单时统一用这个格式，和后台的日期选择器（laydate）填出来的一样 */
+    public static final DateTimeFormatter INPUT_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     private ContentInput() {
     }
 
-    /** 发布时间的文字变成时间，写法是 2026-01-31T08:30（中间的 T 可以写成空格，后面可以带秒）；没填返回 null，格式不对就报错 */
+    /** 发布时间的文字变成时间，写法是 2026-01-31 08:30（中间的空格可以写成 T，后面可以带秒）；没填返回 null，格式不对就报错 */
     public static LocalDateTime parseTime(String text) {
         if (text == null || text.isBlank()) {
             return null;

@@ -1,31 +1,41 @@
 /*
- * 新建栏目表单里的选模板：随着选的栏目类型，只留下这个栏目能用的模板。
+ * 栏目表单：交给 Layui 画下拉框、勾选框、折叠面板；新建栏目时随着选的栏目类型，只留下这个栏目能用的模板。
  * 单页栏目的列表位置放单页模板、没有内容模板；内容模板只列同类型的。修改栏目时类型不能换，程序已经挑好了，这里不动。
- * 整页打开的表单在加载时自己调一次；栏目列表的弹层里打开的，列表页把表单放进弹层以后再调。
+ * 整页打开的表单在加载时自己调一次；栏目列表的弹层里打开的，列表页把表单放进弹层以后再调 cmsCategoryForm(弹层)。
+ * Layui 的下拉框不认 option 的 hidden，所以筛选是把能用的选项重新放一遍，原来的全部选项记在下拉框的 allOptions 上。
  */
-window.cmsCategoryForm = function (root) {
-    var type = root.querySelector('#typeCode');
-    var list = root.querySelector('#listTemplate');
-    var detail = root.querySelector('#detailTemplate');
-    var label = root.querySelector('[data-role="list-template-label"]');
-    if (!type || !list) {
-        return;
-    }
-    // 只留下 keep 认可的选项；选着的被藏起来了就改回"单独建一套"
+layui.use(['form', 'element'], function () {
+    var form = layui.form;
+    var element = layui.element;
+
+    // 只留下 keep 认可的选项（"单独建一套"那个空值的一直留着）；原来选着的被筛掉了就改回"单独建一套"
     function filter(select, keep) {
-        Array.prototype.forEach.call(select.options, function (option) {
-            if (!option.value) {
-                return;
-            }
-            var show = keep(option);
-            option.hidden = !show;
-            option.disabled = !show;
-            if (!show && option.selected) {
-                select.value = '';
+        if (!select.allOptions) {
+            select.allOptions = Array.prototype.map.call(select.options, function (option) {
+                return option.cloneNode(true);
+            });
+        }
+        var chosen = select.value;
+        select.textContent = '';
+        select.allOptions.forEach(function (option) {
+            if (!option.value || keep(option)) {
+                select.appendChild(option.cloneNode(true));
             }
         });
+        select.value = chosen;
+        if (select.value !== chosen) {
+            select.value = '';
+        }
     }
-    function refresh() {
+
+    function refresh(root) {
+        var type = root.querySelector('#typeCode');
+        var list = root.querySelector('#listTemplate');
+        var detail = root.querySelector('#detailTemplate');
+        var label = root.querySelector('[data-role="list-template-label"]');
+        if (!type || !list) {
+            return;
+        }
         var chosen = type.options[type.selectedIndex];
         var single = chosen && chosen.getAttribute('data-single') === '1';
         filter(list, function (option) {
@@ -40,8 +50,18 @@ window.cmsCategoryForm = function (root) {
                 return option.getAttribute('data-type') === type.value;
             });
         }
+        form.render('select');
     }
-    type.addEventListener('change', refresh);
-    refresh();
-};
-window.cmsCategoryForm(document);
+
+    // 选了别的栏目类型：在这个下拉框所在的表单里重新筛模板
+    form.on('select(categoryType)', function (data) {
+        refresh(data.elem.closest('form'));
+    });
+
+    window.cmsCategoryForm = function (root) {
+        refresh(root);
+        form.render();
+        element.render('collapse');
+    };
+    window.cmsCategoryForm(document);
+});

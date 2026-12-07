@@ -2,7 +2,8 @@
      在栏目列表的弹层里打开时，程序单独返回这一段，只换弹层里的内容。
      fragment 为真表示现在是在弹层里显示，错误提示和"返回"按这时候的样子排 -->
 <#assign editing = category.id??>
-<form class="form" method="post" action="${rc.contextPath}/admin/category/save">
+<#-- 表单由 Layui 渲染（下拉框、勾选框、折叠面板），选栏目类型以后的联动见 category-form.js -->
+<form class="form layui-form" method="post" action="${rc.contextPath}/admin/category/save">
     <#if (fragment!false) && error??>
     <div class="alert alert-error">${error}</div>
     </#if>
@@ -15,12 +16,12 @@
     <input type="hidden" name="size" value="${size!10}">
     <div class="form-row">
         <label class="form-label" for="name">栏目名称</label>
-        <input class="form-input" id="name" name="name" type="text" value="${category.name!}" maxlength="100" required>
+        <input class="layui-input" id="name" name="name" type="text" value="${category.name!}" maxlength="100" required>
     </div>
     <#if !editing>
     <div class="form-row">
         <label class="form-label" for="parentId">上级栏目</label>
-        <select class="form-select" id="parentId" name="parentId">
+        <select class="layui-select" id="parentId" name="parentId" lay-search>
             <option value="0">没有（这是一个大栏目）</option>
             <#list parentOptions![] as parent>
             <option value="${parent.id?c}"<#if category.parentId == parent.id> selected</#if>>${parent.name}（/${parent.code}/）</option>
@@ -29,7 +30,7 @@
     </div>
     <div class="form-row">
         <label class="form-label" for="typeCode">栏目类型</label>
-        <select class="form-select" id="typeCode" name="typeCode" required>
+        <select class="layui-select" id="typeCode" name="typeCode" lay-filter="categoryType" required>
             <#list types as type>
             <option value="${type.code}"<#if type.code == chosenType> selected</#if><#if (singleTypeCodes![])?seq_contains(type.code)> data-single="1"</#if>>${type.name}</option>
             </#list>
@@ -51,21 +52,18 @@
     </#if>
     <div class="form-row">
         <label class="form-label" for="code">网址名称</label>
-        <input class="form-input" id="code" name="code" type="text" value="${category.code!}" maxlength="50" required>
+        <input class="layui-input" id="code" name="code" type="text" value="${category.code!}" maxlength="50" required>
     </div>
     <div class="form-row">
         <label class="form-label" for="sort">排序</label>
-        <input class="form-input" id="sort" name="sort" type="number" value="${category.sort}" required>
+        <input class="layui-input" id="sort" name="sort" type="number" value="${category.sort}" required>
     </div>
     <div class="form-row">
         <label class="form-label" for="pageSize">每页显示几条</label>
-        <input class="form-input" id="pageSize" name="pageSize" type="number" value="${category.pageSize}" min="1" max="100" required>
+        <input class="layui-input" id="pageSize" name="pageSize" type="number" value="${category.pageSize}" min="1" max="100" required>
     </div>
     <div class="form-row">
-        <label>
-            <input type="checkbox" name="visible" value="true"<#if category.visible> checked</#if>>
-            在网站上显示这个栏目
-        </label>
+        <input type="checkbox" name="visible" value="true" title="在网站上显示这个栏目"<#if category.visible> checked</#if>>
     </div>
     <#-- 选模板：只有能管模板的人看得到。新建时类型还能换，三种模板全放进来，由 category-form.js 按选的类型挑出能用的；
          修改时类型定了，这里直接只放能用的。"单独建一套"就是用网址名称起名建这个栏目自己的模板 -->
@@ -73,7 +71,7 @@
     <#assign singlePage = editing && singleTypeCodes?seq_contains(category.typeCode!"")>
     <div class="form-row">
         <label class="form-label" for="listTemplate" data-role="list-template-label">${singlePage?then("单页模板", "列表模板")}</label>
-        <select class="form-select" id="listTemplate" name="listTemplate">
+        <select class="layui-select" id="listTemplate" name="listTemplate" lay-search>
             <option value="">单独建一套</option>
             <#if !editing || !singlePage>
             <#list listOptions as template>
@@ -90,7 +88,7 @@
     <#if !singlePage>
     <div class="form-row">
         <label class="form-label" for="detailTemplate">内容模板</label>
-        <select class="form-select" id="detailTemplate" name="detailTemplate">
+        <select class="layui-select" id="detailTemplate" name="detailTemplate" lay-search>
             <option value="">单独建一套</option>
             <#list detailOptions as template>
             <#if !editing || template.typeCode() == (category.typeCode!"")>
@@ -101,25 +99,29 @@
     </div>
     </#if>
     </#if>
-    <details class="form-section"<#if category.title?? || category.keywords?? || category.description??> open</#if>>
-        <summary>搜索引擎设置</summary>
+    <div class="layui-collapse form-collapse">
+    <div class="layui-colla-item">
+    <div class="layui-colla-title">搜索引擎设置</div>
+    <div class="layui-colla-content<#if category.title?? || category.keywords?? || category.description??> layui-show</#if>">
         <div class="form-row">
             <label class="form-label" for="title">网页标题</label>
-            <input class="form-input" id="title" name="title" type="text" value="${category.title!}" maxlength="200">
+            <input class="layui-input" id="title" name="title" type="text" value="${category.title!}" maxlength="200">
         </div>
         <div class="form-row">
             <label class="form-label" for="keywords">关键词</label>
-            <input class="form-input" id="keywords" name="keywords" type="text" value="${category.keywords!}" maxlength="300">
+            <input class="layui-input" id="keywords" name="keywords" type="text" value="${category.keywords!}" maxlength="300">
         </div>
         <div class="form-row">
             <label class="form-label" for="description">描述</label>
-            <textarea class="form-textarea" id="description" name="description" maxlength="500">${category.description!}</textarea>
+            <textarea class="layui-textarea" id="description" name="description" maxlength="500">${category.description!}</textarea>
         </div>
-    </details>
+    </div>
+    </div>
+    </div>
     <div class="form-actions">
-        <button type="submit" class="btn btn-primary">保存</button>
+        <button type="submit" class="layui-btn">保存</button>
         <#if !(fragment!false)>
-        <a class="btn" href="${rc.contextPath}/admin/category">返回</a>
+        <a class="layui-btn layui-btn-primary" href="${rc.contextPath}/admin/category"><i class="layui-icon layui-icon-left"></i> 返回</a>
         </#if>
     </div>
 </form>

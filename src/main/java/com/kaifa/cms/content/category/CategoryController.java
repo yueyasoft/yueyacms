@@ -89,10 +89,7 @@ public class CategoryController {
         model.addAttribute("page", new PageResult<>(shown, validPage, pageSize, matched.size()));
         model.addAttribute("keyword", keyword.trim());
         model.addAttribute("typeNames", typeNames());
-        // 单页栏目不发内容，列表里只给它"单页模板"一个入口
-        model.addAttribute("singlePageIds",
-                shown.stream().filter(categoryService::isSinglePage).map(Category::getId).toList());
-        // 改模板要另外的权限，没有这个权限的人列表里不显示改模板的按钮
+        // 栏目包里有模板：有改模板权限的人，列表上才显示"导入栏目""导出栏目"
         model.addAttribute("canEditTemplate", canEditTemplate(menus));
         return LIST_VIEW;
     }

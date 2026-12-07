@@ -1,7 +1,7 @@
 <#import "/admin/layout.ftlh" as layout>
 <#import "/common/pager.ftlh" as pager>
 <@layout.page title="操作日志" active="log" crumbs=[{"name": "后台首页", "url": "/admin"}, {"name": "操作日志", "url": ""}]>
-<table class="table">
+<table lay-even class="layui-table">
     <thead>
         <tr>
             <th>时间</th>

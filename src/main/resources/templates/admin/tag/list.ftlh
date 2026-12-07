@@ -2,7 +2,7 @@
 <#import "/common/pager.ftlh" as pager>
 <#assign baseUrl = rc.contextPath + "/admin/tag">
 <@layout.page title="标签管理" active="tag" crumbs=[{"name": "后台首页", "url": "/admin"}, {"name": "标签管理", "url": ""}]>
-<table class="table">
+<table lay-even class="layui-table">
     <thead>
         <tr>
             <th>编号</th>
@@ -18,15 +18,15 @@
             <td>
                 <form class="inline-form" method="post" action="${baseUrl}/${tag.id}/rename">
                     <input type="hidden" name="page" value="${page.page}">
-                    <input class="form-input" name="name" type="text" value="${tag.name}" maxlength="30" required>
-                    <button type="submit" class="link-button">改名</button>
+                    <input class="layui-input" name="name" type="text" value="${tag.name}" maxlength="30" required>
+                    <button type="submit" class="layui-btn layui-btn-sm layui-btn-primary">改名</button>
                 </form>
             </td>
             <td>${tag.contentCount}</td>
             <td class="table-actions">
-                <form method="post" action="${baseUrl}/${tag.id}/delete" onsubmit="return confirm('确定删除这个标签吗？内容上打的这个标签会一起去掉，内容本身不受影响。');">
+                <form method="post" action="${baseUrl}/${tag.id}/delete" data-confirm="确定删除这个标签吗？内容上打的这个标签会一起去掉，内容本身不受影响。">
                     <input type="hidden" name="page" value="${page.page}">
-                    <button type="submit" class="link-button danger">删除</button>
+                    <button type="submit" class="layui-btn layui-btn-xs layui-btn-danger">删除</button>
                 </form>
             </td>
         </tr>

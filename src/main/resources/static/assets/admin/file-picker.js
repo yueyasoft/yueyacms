@@ -55,7 +55,9 @@
             chooseButton.disabled = true;
             chooseButton.textContent = '上传中…';
             try {
-                var result = await window.cmsUploadFile(file);
+                var result = await window.cmsUploadFile(file, function (percent) {
+                    chooseButton.textContent = '上传中 ' + percent + '%';
+                });
                 valueInput.value = result.path;
                 uploadedName = result.name;
             } catch (e) {

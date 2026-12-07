@@ -9,9 +9,10 @@
     <span class="stat-summary">这段时间：浏览量 <b>${total.pv}</b>，访客 <b>${total.uv}</b>，IP <b>${total.ip}</b></span>
 </div>
 <#list sections as section>
-<div class="stat-block">
-    <h2 class="stat-block-title">${section.title}</h2>
-    <table class="table stat-table">
+<div class="layui-card stat-block">
+    <div class="layui-card-header">${section.title}</div>
+    <div class="layui-card-body">
+    <table lay-even class="layui-table stat-table">
         <thead>
             <tr>
                 <th>${section.nameTitle}</th>
@@ -30,7 +31,7 @@
                 <td class="stat-num">${row.ip}</td>
                 <#if section.base gt 0>
                 <#assign share = (row.pv * 100.0 / section.base)>
-                <td class="stat-share"><span class="stat-bar"><span style="width: ${share?string("0.#")}%"></span></span>${share?string("0.0")}%</td>
+                <td class="stat-share"><div class="layui-progress stat-bar"><div class="layui-progress-bar" style="width: ${share?string("0.#")}%"></div></div>${share?string("0.0")}%</td>
                 </#if>
             </tr>
             <#else>
@@ -38,6 +39,7 @@
             </#list>
         </tbody>
     </table>
+    </div>
 </div>
 </#list>
 </@layout.page>

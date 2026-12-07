@@ -3,9 +3,9 @@
 <@layout.page title="用户管理" active="user" crumbs=[{"name": "后台首页", "url": "/admin"}, {"name": "用户管理", "url": ""}]>
 <div class="toolbar">
     <div></div>
-    <a class="btn btn-primary" href="${baseUrl}/new">新增账号</a>
+    <a class="layui-btn" href="${baseUrl}/new"><i class="layui-icon layui-icon-add-1"></i> 新增账号</a>
 </div>
-<table class="table">
+<table lay-even class="layui-table">
     <thead>
         <tr>
             <th>登录账号</th>
@@ -19,16 +19,16 @@
     <tbody>
         <#list users as user>
         <tr>
-            <td>${user.username}<#if user.id == loginUser.id> <span class="tag tag-primary">我自己</span></#if></td>
+            <td>${user.username}<#if user.id == loginUser.id> <span class="layui-badge layui-bg-blue">我自己</span></#if></td>
             <td>${user.nickname}</td>
             <td>${user.roleName!"（角色已删除）"}</td>
-            <td><span class="tag<#if user.enabled> tag-success</#if>">${user.enabled?then("启用", "停用")}</span></td>
+            <td><span class="<#if user.enabled>layui-badge layui-bg-green<#else>layui-badge-rim</#if>">${user.enabled?then("启用", "停用")}</span></td>
             <td>${user.lastLoginAtText}</td>
             <td class="table-actions">
-                <a href="${baseUrl}/${user.id}/edit">修改</a>
+                <a class="layui-btn layui-btn-xs layui-btn-primary" href="${baseUrl}/${user.id}/edit">修改</a>
                 <#if user.id != loginUser.id>
-                <form method="post" action="${baseUrl}/${user.id}/delete" onsubmit="return confirm('确定删除这个账号吗？删除后不能恢复。');">
-                    <button type="submit" class="link-button danger">删除</button>
+                <form method="post" action="${baseUrl}/${user.id}/delete" data-confirm="确定删除这个账号吗？删除后不能恢复。">
+                    <button type="submit" class="layui-btn layui-btn-xs layui-btn-danger">删除</button>
                 </form>
                 </#if>
             </td>

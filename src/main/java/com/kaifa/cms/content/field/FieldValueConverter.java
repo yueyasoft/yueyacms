@@ -53,28 +53,27 @@ public class FieldValueConverter {
         return values;
     }
 
-    /** 检查提交的一张缩略图的地址，返回要存的值。label 是出错时提示里的名字 */
+    /**
+     * 检查提交的一张图片的地址（缩略图、图片字段、多张图片里的每一张），返回要存的值。label 是出错时提示里的名字。
+     * 后台手动发布：本站上传的图片和外链（以 http:// 或 https:// 开头的完整网址）都认；发布接口只认外链。
+     */
     public String checkImage(String label, String path, FileSource source) {
-        if (source.isExternalOnly()) {
-            return TextInput.checkUrl(label, path, FileSource.EXTERNAL_URL_MAX_LENGTH);
+        if (!source.isExternalOnly() && uploadStorage.isStoredImagePath(path)) {
+            return path;
         }
-        if (!uploadStorage.isStoredImagePath(path) && !source.keeps(path)) {
-            throw new BusinessException(label + "无效，请重新上传");
-        }
-        return path;
+        return TextInput.checkUrl(label, path, FileSource.EXTERNAL_URL_MAX_LENGTH);
     }
 
-    /** 一条内容的栏目字段里现在存着的外链地址（图片、附件字段里以 http 开头的） */
-    public Set<String> externalUrls(List<CategoryField> fields, Map<String, Object> values) {
+    /**
+     * 一条内容的附件字段里现在存着的外链地址（以 http 开头的）。后台修改时它们可以原样留着；
+     * 图片不用这样单独留，后台本来就认图片外链
+     */
+    public Set<String> externalFileUrls(List<CategoryField> fields, Map<String, Object> values) {
         Set<String> urls = new HashSet<>();
         for (CategoryField field : fields) {
             Object value = values.get(field.getCode());
-            boolean holdsFiles = switch (field.getFieldType()) {
-                case IMAGE, IMAGES, FILE -> true;
-                default -> false;
-            };
-            if (holdsFiles && value != null) {
-                imageList(value).stream().filter(line -> line.startsWith("http")).forEach(urls::add);
+            if (field.getFieldType() == FieldType.FILE && value != null && value.toString().startsWith("http")) {
+                urls.add(value.toString());
             }
         }
         return urls;

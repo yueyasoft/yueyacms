@@ -83,8 +83,8 @@
 
 /* 右边的箭头：展开时朝下，收起时转成朝左。打开页面摆好以后（menu-ready）点的时候才有转动的动画 */
 .menu-arrow {
-    width: 14px;
-    height: 14px;
+    display: inline-block;
+    font-size: 12px;
     flex: none;
     margin-left: auto;
     transform: rotate(90deg);
@@ -164,10 +164,12 @@
     background: var(--shell-blue);
 }
 
+/* 菜单前面的 Layui 图标 */
 .menu-icon {
     width: 18px;
-    height: 18px;
     flex: none;
+    font-size: 17px;
+    text-align: center;
     opacity: 0.85;
 }
 
@@ -196,15 +198,9 @@
     color: var(--shell-muted);
 }
 
-.topbar-site select {
-    min-width: 150px;
-    height: 38px;
-    padding: 0 12px;
-    font-size: 14px;
-    color: #1f2937;
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
+/* "当前站点"下拉框由 Layui 画 */
+.topbar-site .layui-form-select {
+    width: 200px;
 }
 
 .topbar-user {
@@ -215,22 +211,16 @@
     margin: 0;
 }
 
-/* 右上角：头像 + 名字，点开出现"修改密码" */
-.user-menu {
-    position: relative;
-}
-
+/* 右上角：头像 + 名字，点了弹出 Layui 下拉菜单（"修改密码"） */
 .user-summary {
     display: flex;
     align-items: center;
     gap: 10px;
     padding: 4px 6px;
-    list-style: none;
+    font-family: inherit;
+    background: none;
+    border: 0;
     cursor: pointer;
-}
-
-.user-summary::-webkit-details-marker {
-    display: none;
 }
 
 .user-avatar {
@@ -244,8 +234,7 @@
 }
 
 .user-avatar .menu-icon {
-    width: 19px;
-    height: 19px;
+    font-size: 18px;
     opacity: 1;
 }
 
@@ -256,51 +245,8 @@
 }
 
 .user-caret {
-    width: 14px;
-    height: 14px;
+    font-size: 12px;
     color: #94a3b8;
-}
-
-.user-menu[open] .user-caret {
-    transform: rotate(180deg);
-}
-
-.user-dropdown {
-    position: absolute;
-    top: calc(100% + 8px);
-    right: 0;
-    z-index: 20;
-    min-width: 136px;
-    padding: 6px;
-    background: #fff;
-    border: 1px solid var(--shell-border);
-    border-radius: 10px;
-    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
-}
-
-.user-dropdown a {
-    display: block;
-    padding: 9px 12px;
-    border-radius: 6px;
-    font-size: 14px;
-    color: #334155;
-}
-
-.user-dropdown a:hover {
-    color: var(--shell-blue);
-    background: #f3f6ff;
-}
-
-.btn-logout {
-    padding: 8px 20px;
-    border-color: #e2e8f0;
-    border-radius: 8px;
-    color: #334155;
-}
-
-.btn-logout:hover {
-    color: #1f2937;
-    border-color: #cbd5e1;
 }
 
 /* ---------- 内容区 ---------- */
@@ -325,34 +271,15 @@ body {
     border-bottom: 1px solid var(--shell-border);
 }
 
-/* 路径：前面几级能点，最后一级是当前页，不能点 */
-.admin-crumb {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
+/* 路径用 Layui 面包屑：前面几级能点，最后一级是当前页（cite），不能点 */
+.admin-crumb-label {
+    margin-right: 8px;
     font-size: 13px;
     color: #94a3b8;
 }
 
-.admin-crumb-label {
-    color: #94a3b8;
-}
-
-.admin-crumb a {
-    color: var(--shell-blue);
-}
-
-.admin-crumb a:hover {
-    color: var(--shell-blue-dark);
-}
-
-.admin-crumb-current {
-    color: #334155;
-}
-
-.admin-crumb-sep {
-    color: #cbd5e1;
+.crumb-bar .layui-breadcrumb > * {
+    font-size: 13px;
 }
 
 /* 标题下面可以带一行小字说明 */

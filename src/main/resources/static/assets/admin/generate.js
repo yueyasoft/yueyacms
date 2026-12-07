@@ -8,7 +8,9 @@
         return;
     }
     var title = box.querySelector('[data-role=title]');
+    /* 进度条用 Layui 的样子（layui-progress），宽度和百分比由这里直接写上 */
     var bar = box.querySelector('[data-role=bar]');
+    var percentText = box.querySelector('[data-role=percent]');
     var text = box.querySelector('[data-role=text]');
     var errors = box.querySelector('[data-role=errors]');
     var INTERVAL = 1000;
@@ -21,7 +23,9 @@
         box.hidden = false;
         title.textContent = status.name + (status.running ? '，正在生成……' : '，已完成');
         var percent = status.total > 0 ? Math.min(100, Math.round(status.pages * 100 / status.total)) : 0;
-        bar.style.width = (status.running ? percent : 100) + '%';
+        var shown = (status.running ? percent : 100) + '%';
+        bar.style.width = shown;
+        percentText.textContent = shown;
         var line = '已生成 ' + status.pages + ' 个文件';
         if (status.running) {
             line += '，一共约 ' + status.total + ' 个';

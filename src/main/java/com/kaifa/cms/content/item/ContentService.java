@@ -2,7 +2,6 @@ package com.kaifa.cms.content.item;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -225,7 +224,7 @@ public class ContentService {
     public void save(Category category, Content content, Map<String, String> rawFields, String tagText,
             boolean publish, boolean review) {
         save(category, content, rawFields, tagText, publish, review,
-                FileSource.uploaded(keptExternalUrls(category, content)));
+                FileSource.uploaded(keptExternalFileUrls(category, content)));
     }
 
     /**
@@ -239,17 +238,13 @@ public class ContentService {
         save(category, content, rawFields, tagText, publish, false, FileSource.external());
     }
 
-    /** 修改已有的内容时，它原来就存着的外链地址（缩略图和栏目字段里的）；新内容没有 */
-    private Set<String> keptExternalUrls(Category category, Content content) {
+    /** 修改已有的内容时，它附件字段里原来就存着的外链地址（可以原样留着）；新内容没有 */
+    private Set<String> keptExternalFileUrls(Category category, Content content) {
         Content stored = content.getId() == null ? null : findWithFields(category, content.getId());
         if (stored == null) {
             return Set.of();
         }
-        Set<String> urls = new HashSet<>(converter.externalUrls(fields(category), stored.getFields()));
-        if (stored.getCover() != null) {
-            urls.add(stored.getCover());
-        }
-        return urls;
+        return converter.externalFileUrls(fields(category), stored.getFields());
     }
 
     private void save(Category category, Content content, Map<String, String> rawFields, String tagText,

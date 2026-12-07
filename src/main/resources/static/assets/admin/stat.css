@@ -21,24 +21,10 @@
     margin-bottom: 16px;
 }
 
+/* 选时间范围的 Layui 选项卡：只用它的标题栏，下面那条线拉满，右边留给这段时间的总数 */
 .stat-ranges {
-    display: flex;
-    gap: 6px;
-}
-
-.stat-range {
-    padding: 6px 14px;
-    font-size: 13px;
-    color: var(--color-text);
-    background: #fff;
-    border: 1px solid var(--shell-border);
-    border-radius: 6px;
-}
-
-.stat-range.active {
-    color: #fff;
-    background: var(--shell-blue);
-    border-color: var(--shell-blue);
+    flex: 1;
+    margin: 0;
 }
 
 .stat-summary {
@@ -55,17 +41,20 @@
     margin-bottom: 12px;
 }
 
-.stat-filter .form-input {
+.stat-filter .layui-input-wrap {
     width: 180px;
 }
 
 /* ---------- 概况：今天、昨天各一排数字 ---------- */
 
 .stat-tiles {
-    display: grid;
-    grid-template-columns: 56px repeat(6, 1fr);
+    display: flex;
     align-items: center;
     gap: 12px;
+}
+
+.stat-tiles-row {
+    flex: 1;
 }
 
 .stat-tiles + .stat-tiles {
@@ -75,6 +64,8 @@
 }
 
 .stat-tiles-name {
+    width: 44px;
+    flex: none;
     font-weight: bold;
     color: var(--shell-muted);
 }
@@ -160,30 +151,12 @@
     font-variant-numeric: tabular-nums;
 }
 
-.stat-table-toggle {
+/* 走势图下面"看每天的数字"的 Layui 折叠面板 */
+.stat-days {
     margin-top: 12px;
 }
 
-.stat-table-toggle summary {
-    font-size: 13px;
-    color: var(--shell-blue);
-    cursor: pointer;
-}
-
-.stat-table-toggle .table {
-    margin-top: 10px;
-}
-
 /* ---------- 统计表 ---------- */
-
-.stat-block {
-    margin-bottom: 22px;
-}
-
-.stat-block-title {
-    margin: 0 0 10px;
-    font-size: 15px;
-}
 
 .stat-table th,
 .stat-table td {
@@ -215,23 +188,16 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* 占比前面的一小条 */
+/* 占比的小横条：Layui 进度条，缩成一小段和百分比排在一行 */
 .stat-bar {
     display: inline-block;
     width: 110px;
-    height: 6px;
     margin-right: 8px;
     vertical-align: middle;
-    background: #eef2f7;
-    border-radius: 3px;
-    overflow: hidden;
 }
 
-.stat-bar span {
-    display: block;
-    height: 100%;
-    background: var(--stat-pv);
-    border-radius: 3px;
+.stat-bar .layui-progress-bar {
+    background-color: var(--stat-pv);
 }
 
 .stat-name {

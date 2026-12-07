@@ -1,57 +1,14 @@
-/* 栏目管理页的样式：搜索框、表格里的图标和开关、翻页条、公用模板卡片；模板管理页也用它。在先加载的 shell.css 后面加载。 */
+/* 栏目管理页的样式：搜索框、表格、翻页条、公用模板卡片；模板管理页也用它。在先加载的 shell.css 后面加载。 */
 
-/* ---------- 栏目管理：最下面的公用模板卡片 ---------- */
+/* ---------- 模板管理：最下面的公用模板卡片（Layui 卡片），新建按钮放在标题栏右边 ---------- */
 
-/* 卡片和上面的栏目列表一样宽 */
-.cat-cards {
+.shared-templates {
     margin-top: 22px;
 }
 
-.cat-card {
-    display: flex;
-    gap: 18px;
-    padding: 22px 24px 24px;
-    background: #fff;
-    border: 1px solid var(--shell-border);
-    border-radius: 8px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-}
-
-.cat-card-body {
-    flex: 1;
-    min-width: 0;
-}
-
-.cat-card-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-/* 标题左边一条蓝色竖线 */
-.cat-card-title {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 6px 0 0;
-    font-size: 17px;
-    font-weight: bold;
-}
-
-.cat-card-title::before {
-    content: "";
-    width: 4px;
-    height: 18px;
-    background: var(--shell-blue);
-    border-radius: 2px;
-}
-
-.cat-card-hint {
-    margin: 8px 0 0;
-    font-size: 13px;
-    line-height: 1.7;
-    color: var(--shell-muted);
+.card-header-action {
+    float: right;
+    margin: 0;
 }
 
 /* 模板名称排成几段蓝色链接 */
@@ -59,93 +16,14 @@
     display: flex;
     flex-wrap: wrap;
     gap: 12px 28px;
+}
+
+.cat-links + .cat-links {
     margin-top: 18px;
 }
 
 .cat-links a {
     font-size: 14px;
-}
-
-/* 卡片里的小按钮：白底蓝边 */
-.btn-outline-primary {
-    flex: none;
-    padding: 6px 14px;
-    font-size: 14px;
-    color: var(--shell-blue);
-    background: #fff;
-    border: 1px solid #c7d4ff;
-    border-radius: 6px;
-}
-
-.btn-outline-primary:hover {
-    color: var(--shell-blue-dark);
-    background: #f3f6ff;
-    border-color: #aabfff;
-}
-
-/* "新建公用模板"平时只是一个按钮，点开才出现填名字的输入框 */
-.new-shared {
-    flex: none;
-    text-align: right;
-}
-
-.new-shared summary {
-    list-style: none;
-    cursor: pointer;
-}
-
-.new-shared summary::-webkit-details-marker {
-    display: none;
-}
-
-.new-shared-form {
-    margin-top: 10px;
-}
-
-.new-shared-form .form-input {
-    width: 180px;
-    padding: 5px 8px;
-}
-
-.cat-card-actions {
-    display: flex;
-    gap: 12px;
-    margin-top: 18px;
-}
-
-.cat-card-actions .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 18px;
-    font-size: 14px;
-    color: #334155;
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-}
-
-.cat-card-actions .btn:hover {
-    color: var(--shell-blue);
-    border-color: #c7d4ff;
-}
-
-.cat-card-actions .btn svg {
-    width: 16px;
-    height: 16px;
-}
-
-/* 选文件用的 label 也要像按钮一样能点 */
-.cat-card-actions label.btn {
-    cursor: pointer;
-}
-
-/* 已经有栏目时，"导入栏目"点不了 */
-.cat-card-actions .disabled-btn {
-    color: #a8b0bf;
-    background: #f8fafc;
-    border-color: #edf0f6;
-    cursor: not-allowed;
 }
 
 /* ---------- 栏目管理：搜索框 + 新建按钮 ---------- */
@@ -206,25 +84,8 @@
     background: #f3f6ff;
 }
 
-.cat-search svg {
-    width: 18px;
-    height: 18px;
-}
-
-.cat-toolbar .btn-primary {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 9px 18px;
-    border-radius: 8px;
-    background: var(--shell-blue);
-    border-color: var(--shell-blue);
-    box-shadow: 0 6px 14px rgba(59, 91, 253, 0.25);
-}
-
-.cat-toolbar .btn-primary:hover {
-    background: var(--shell-blue-dark);
-    border-color: var(--shell-blue-dark);
+.cat-search .layui-icon {
+    font-size: 17px;
 }
 
 /* ---------- 栏目管理：表格 ---------- */
@@ -268,8 +129,13 @@
     border-bottom: 0;
 }
 
+/* 隔行浅底色，和 Layui 表格的斑马纹一样；鼠标经过的那一行再深一点 */
+.cat-table tbody tr:nth-child(even) {
+    background: #fafbfd;
+}
+
 .cat-table tbody tr:hover {
-    background: #fafbff;
+    background: #f1f4fb;
 }
 
 .cat-table .table-empty {
@@ -303,25 +169,14 @@
     white-space: nowrap;
 }
 
-.cat-actions a,
-.cat-actions button {
-    margin-right: 16px;
-    font-size: 13px;
+/* 操作列：一排 Layui 超小按钮；包在表单里的按钮也和链接排在同一行 */
+.cat-actions .layui-btn {
+    margin: 2px 6px 2px 0;
 }
 
-.cat-actions a:last-child,
-.cat-actions form {
-    margin-right: 0;
-}
-
-/* 删除按钮包在表单里，表单要跟链接排在同一行 */
 .cat-actions form {
     display: inline;
     margin: 0;
-}
-
-.cat-actions .danger {
-    color: #ef4444;
 }
 
 /* ---------- 模板管理：新建那一行、没人用的模板 ---------- */
@@ -330,7 +185,7 @@
     margin-bottom: 16px;
 }
 
-.tpl-create .form-input {
+.tpl-create .layui-input {
     width: 220px;
 }
 
@@ -338,58 +193,11 @@
     color: var(--shell-muted);
 }
 
-/* ---------- 显示开关 ---------- */
+/* ---------- 显示开关（Layui 开关），表单只占一个开关的地方 ---------- */
 
 .switch-form {
     display: block;
     margin: 0;
-}
-
-.switch {
-    position: relative;
-    display: block;
-    width: 32px;
-    height: 18px;
-    cursor: pointer;
-}
-
-.switch input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-}
-
-.switch-track {
-    position: absolute;
-    inset: 0;
-    background: #cbd5e1;
-    border-radius: 23px;
-    transition: background 0.2s;
-}
-
-.switch-thumb {
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 14px;
-    height: 14px;
-    background: #fff;
-    border-radius: 50%;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
-    transition: left 0.2s;
-}
-
-.switch input:checked ~ .switch-track {
-    background: #22c55e;
-}
-
-.switch input:checked ~ .switch-thumb {
-    left: 16px;
-}
-
-.switch input:focus-visible ~ .switch-track {
-    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
 }
 
 /* ---------- 翻页条 ---------- */
@@ -474,62 +282,13 @@
     border-radius: 8px;
 }
 
-/* ---------- 修改、新增栏目用的弹层 ---------- */
+/* ---------- 修改、新增栏目用的 Layui 弹层（skin: 'category-dialog'） ---------- */
 
-.admin-dialog {
-    width: 560px;
-    max-width: calc(100vw - 32px);
-    padding: 0;
-    border: 0;
-    border-radius: 14px;
-    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
-}
-
-.admin-dialog::backdrop {
-    background: rgba(15, 23, 42, 0.45);
-}
-
-.admin-dialog-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--shell-border);
-}
-
-.admin-dialog-title {
-    font-size: 16px;
-    font-weight: bold;
-}
-
-.admin-dialog-close {
-    width: 30px;
-    height: 30px;
-    font-size: 20px;
-    line-height: 1;
-    color: #94a3b8;
-    background: none;
-    border: 0;
-    border-radius: 8px;
-    cursor: pointer;
-}
-
-.admin-dialog-close:hover {
-    color: #334155;
-    background: #f1f5f9;
-}
-
-.admin-dialog-body {
-    max-height: calc(100vh - 160px);
-    padding: 18px 20px 20px;
-    overflow-y: auto;
-}
-
-.admin-dialog-body .form {
+.category-dialog .form {
     max-width: none;
 }
 
-.admin-dialog-loading {
+.category-dialog .dialog-loading {
     margin: 20px 0;
     text-align: center;
     color: var(--shell-muted);
@@ -569,12 +328,6 @@
     .cat-actions {
         white-space: normal;
     }
-
-    .cat-actions a,
-    .cat-actions button {
-        display: inline-block;
-        margin: 0 10px 4px 0;
-    }
 }
 
 /* ---------- 栏目的导出、导入 ---------- */
@@ -584,10 +337,6 @@
     display: flex;
     align-items: center;
     gap: 10px;
-}
-
-.pack-hint {
-    margin: 0 0 12px;
 }
 
 .pack-title {
@@ -615,7 +364,6 @@
     border-radius: 8px;
 }
 
-.pack-theme label,
 .pack-overwrite {
     display: inline-flex;
     align-items: center;

@@ -4,7 +4,8 @@ import java.util.Set;
 
 /**
  * 保存内容时，图片和附件的地址允许从哪儿来。两种：
- * 后台手动发布——只认本站上传的文件；这条内容原来就存着的外链地址（发布接口发进来的）可以原样留着。
+ * 后台手动发布——图片（缩略图、图片字段、多张图片）本站上传的和外链都认；
+ * 附件只认本站上传的，这条内容原来就存着的附件外链（发布接口发进来的）可以原样留着。
  * 发布接口——只认外链，也就是以 http:// 或 https:// 开头的完整网址，不往本站存文件。
  */
 public final class FileSource {
@@ -22,7 +23,7 @@ public final class FileSource {
         this.keptExternalUrls = keptExternalUrls;
     }
 
-    /** 后台手动发布。keptExternalUrls 是这条内容原来就存着的外链地址，新内容传空的 */
+    /** 后台手动发布。keptExternalUrls 是这条内容附件字段里原来就存着的外链地址，新内容传空的 */
     public static FileSource uploaded(Set<String> keptExternalUrls) {
         return new FileSource(false, Set.copyOf(keptExternalUrls));
     }
