@@ -1,0 +1,74 @@
+/* 内容页下面的选项卡（产品、软件下载这些演示栏目共用）。
+   一组单选框管着哪一页显示，不用脚本：第几个单选框选中，就显示第几页、第几个标题变成选中的样子。最多支持 6 页。
+   结构见 detail_product_chanpin.ftlh：.tabs 里先是几个 .tabs-radio，再是 .tabs-head（标题），再是 .tabs-body（各页）。 */
+
+.tabs {
+    margin: 48px 0 32px;
+}
+
+.tabs-radio {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.tabs-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    border-bottom: 1px solid var(--line);
+}
+
+.tabs-head label {
+    position: relative;
+    padding: 14px 22px;
+    font-size: 15px;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.tabs-head label:hover {
+    color: var(--ink);
+}
+
+.tabs-panel {
+    display: none;
+    padding: 28px 0 0;
+}
+
+/* 第几个单选框选中：第几个标题加粗、下面一条黑线，第几页显示出来 */
+#tab-1:checked ~ .tabs-head label[for="tab-1"],
+#tab-2:checked ~ .tabs-head label[for="tab-2"],
+#tab-3:checked ~ .tabs-head label[for="tab-3"],
+#tab-4:checked ~ .tabs-head label[for="tab-4"],
+#tab-5:checked ~ .tabs-head label[for="tab-5"],
+#tab-6:checked ~ .tabs-head label[for="tab-6"] {
+    font-weight: 600;
+    color: var(--ink);
+    box-shadow: inset 0 -2px 0 var(--ink);
+}
+
+#tab-1:checked ~ .tabs-body .tabs-panel-1,
+#tab-2:checked ~ .tabs-body .tabs-panel-2,
+#tab-3:checked ~ .tabs-body .tabs-panel-3,
+#tab-4:checked ~ .tabs-body .tabs-panel-4,
+#tab-5:checked ~ .tabs-body .tabs-panel-5,
+#tab-6:checked ~ .tabs-body .tabs-panel-6 {
+    display: block;
+}
+
+/* 用键盘切换时也看得出在哪一个标题上 */
+.tabs-radio:focus-visible ~ .tabs-head {
+    outline: 2px solid var(--line);
+}
+
+.tabs-panel .article-body {
+    padding-top: 0;
+}
+
+@media (max-width: 560px) {
+    .tabs-head label {
+        padding: 12px 14px;
+        font-size: 14px;
+    }
+}

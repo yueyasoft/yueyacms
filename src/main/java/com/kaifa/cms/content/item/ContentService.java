@@ -107,6 +107,15 @@ public class ContentService {
      * 所以模板里跨栏目调用内容时也能用 item.fields.字段代号 取到。
      */
     public List<Content> byRefs(List<ContentRef> refs, List<Category> categories) {
+        return byRefs(refs, categories, true);
+    }
+
+    /** 和 byRefs 一样，只是不管发没发布都取（后台全站搜索用） */
+    public List<Content> byRefsAnyStatus(List<ContentRef> refs, List<Category> categories) {
+        return byRefs(refs, categories, false);
+    }
+
+    private List<Content> byRefs(List<ContentRef> refs, List<Category> categories, boolean publishedOnly) {
         Map<Integer, Category> categoryById = new HashMap<>();
         for (Category category : categories) {
             categoryById.put(category.getId(), category);
@@ -120,8 +129,9 @@ public class ContentService {
         Map<String, Content> found = new HashMap<>();
         for (Map.Entry<Integer, List<Long>> entry : idsByCategory.entrySet()) {
             Category category = categoryById.get(entry.getKey());
-            List<Content> contents = contentMapper.findPublishedByIds(category.getTableName(),
-                    List.of(category.getId()), entry.getValue());
+            List<Content> contents = publishedOnly
+                    ? contentMapper.findPublishedByIds(category.getTableName(), List.of(category.getId()), entry.getValue())
+                    : contentMapper.findByIds(category.getTableName(), List.of(category.getId()), entry.getValue());
             for (Content content : attach(category, contents)) {
                 found.put(entry.getKey() + ":" + content.getId(), content);
             }
@@ -479,13 +489,14 @@ public class ContentService {
         }
     }
 
-    /** 这条内容属于的栏目：在列表里按内容记的栏目编号找，找不到就用传进来的这个 */
+    /** 这条内容属于的栏目：在列表里按内容记的栏目编号找；找不到说明数据对不上，报错 */
     private Category ownerOf(Category category, Integer categoryId) {
         if (categoryId == null || categoryId.equals(category.getId())) {
             return category;
         }
         return shownOf(category).stream().filter(shown -> categoryId.equals(shown.getId())).findFirst()
-                .orElse(category);
+                .orElseThrow(() -> new IllegalStateException(
+                        "内容记的栏目编号 " + categoryId + " 不是栏目「" + category.getName() + "」或它的下级栏目"));
     }
 
     /** 这个栏目的列表页要列的栏目：大栏目是自己加下级栏目，下级栏目只有自己 */

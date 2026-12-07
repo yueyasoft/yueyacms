@@ -59,7 +59,7 @@ public class GenerateController {
     @GetMapping
     public String page(Model model) {
         model.addAttribute("generateSite", siteService.find(currentSite.getId()));
-        model.addAttribute("categories", categoryService.visibleFlat(currentSite.getId()));
+        model.addAttribute("categories", categoryService.frontFlat(currentSite.getId()));
         model.addAttribute("status", jobs.status());
         return "admin/generate/index";
     }

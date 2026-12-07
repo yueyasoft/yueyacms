@@ -1,13 +1,14 @@
 <#-- 这个栏目的列表模板。category 是当前栏目，page 是这个栏目里已发布内容的一页 -->
 <#import "layout.ftlh" as layout>
 <#import "/common/pager.ftlh" as pager>
-<@layout.page title=(category.title!category.name) keywords=category.keywords!"" description=category.description!"" activeId=(category.parent.id)!category.id>
+<@layout.page title=category.title!"" keywords=category.keywords!"" description=category.description!"" activeId=(category.parent.id)!category.id>
 <@layout.breadcrumb category=category />
 <h1 class="section-title">${category.name}</h1>
-<#-- 大栏目的栏目页：列出下级栏目，内容列表里连下级栏目的内容一起列 -->
-<#if category.children?has_content>
+<#-- 大栏目的栏目页：列出设成导航显示的下级栏目，内容列表里连全部下级栏目的内容一起列 -->
+<#assign subNav = category.children?filter(child -> child.visible)>
+<#if subNav?has_content>
 <div class="sub-nav">
-    <#list category.children as child>
+    <#list subNav as child>
     <a href="${rc.contextPath}${urls.category(child)}">${child.name}</a>
     </#list>
 </div>

@@ -65,7 +65,7 @@ public class RecycleBinController {
     @GetMapping
     public String list(@RequestParam(defaultValue = "1") int page, Model model) {
         List<Content> all = new ArrayList<>();
-        for (Category category : writableCategories()) {
+        for (Category category : categoryService.writableList(currentSite.getId())) {
             all.addAll(contentService.deletedOf(category));
         }
         all.sort(Comparator.comparing(Content::getUpdatedAt, Comparator.nullsLast(Comparator.<LocalDateTime>reverseOrder())));
@@ -152,12 +152,5 @@ public class RecycleBinController {
             // 写法不对，当作没有这条内容
         }
         throw new BusinessException("内容不存在，可能已被删除");
-    }
-
-    /** 能发内容的栏目（单页栏目没有内容，也就没有回收站） */
-    private List<Category> writableCategories() {
-        return categoryService.list(currentSite.getId()).stream()
-                .filter(category -> !categoryService.isSinglePage(category))
-                .toList();
     }
 }

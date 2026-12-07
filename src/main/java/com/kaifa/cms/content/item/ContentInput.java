@@ -15,7 +15,7 @@ public final class ContentInput {
 
     /** 栏目字段的参数名都以它开头，后面接字段的英文代号 */
     public static final String FIELD_PREFIX = "field_";
-    /** 发布时间、自定义日期时间字段填回表单时统一用这个格式，和后台的日期选择器（laydate）填出来的一样 */
+    /** 日期时间字段填回表单时用这个格式，和后台的日期选择器（laydate）填出来的一样 */
     public static final DateTimeFormatter INPUT_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     private ContentInput() {

@@ -91,41 +91,51 @@ public class CategoryService {
         return ordered;
     }
 
+    /** 站点里能发内容的栏目（去掉单页栏目），顺序和 list 一样 */
+    public List<Category> writableList(int siteId) {
+        return list(siteId).stream().filter(category -> !isSinglePage(category)).toList();
+    }
+
     /**
-     * 前台用：设成"显示"的大栏目，每个大栏目的 children 里是它显示中的下级栏目，下级栏目的 parent 是它的大栏目。
-     * 大栏目隐藏了，它的下级栏目在网站上一个都不显示
+     * 前台的导航用：设成"导航显示"的大栏目，每个大栏目的 children 里是它设成"导航显示"的下级栏目。
+     * "导航显示"只管导航里有没有这个栏目，栏目页、内容页、调用、搜索、地图都不看它
      */
-    public List<Category> visibleList(int siteId) {
+    public List<Category> navList(int siteId) {
+        return tree(siteId, true);
+    }
+
+    /**
+     * 前台用：站点的全部栏目，大栏目后面紧跟着它的下级栏目。大栏目的 children 是它的全部下级栏目，
+     * 下级栏目的 parent 是它的大栏目。生成页面、调用内容、站内搜索、标签页、网站地图都用它
+     */
+    public List<Category> frontFlat(int siteId) {
+        List<Category> flat = new ArrayList<>();
+        for (Category top : tree(siteId, false)) {
+            flat.add(top);
+            flat.addAll(top.getChildren());
+        }
+        return flat;
+    }
+
+    /** 大栏目带着下级栏目。navOnly 为 true 时只要设成"导航显示"的 */
+    private List<Category> tree(int siteId, boolean navOnly) {
         List<Category> all = categoryMapper.findBySite(siteId);
         List<Category> tops = new ArrayList<>();
         Map<Integer, Category> byId = new HashMap<>();
         for (Category category : all) {
-            if (category.isVisible() && !category.isChild()) {
+            if (!category.isChild() && (!navOnly || category.isVisible())) {
                 tops.add(category);
                 byId.put(category.getId(), category);
             }
         }
         for (Category category : all) {
             Category parent = byId.get(category.getParentId());
-            if (category.isVisible() && category.isChild() && parent != null) {
+            if (category.isChild() && parent != null && (!navOnly || category.isVisible())) {
                 category.setParent(parent);
                 parent.getChildren().add(category);
             }
         }
         return tops;
-    }
-
-    /**
-     * 前台用：全部显示中的栏目，大栏目和它的下级栏目各一个，排成前后顺序。调用内容、站内搜索、标签页都用它。
-     * 大栏目隐藏时，它的下级栏目也不在里面
-     */
-    public List<Category> visibleFlat(int siteId) {
-        List<Category> flat = new ArrayList<>();
-        for (Category top : visibleList(siteId)) {
-            flat.add(top);
-            flat.addAll(top.getChildren());
-        }
-        return flat;
     }
 
     /** 没有这个栏目返回 null */
@@ -138,7 +148,7 @@ public class CategoryService {
         return category.isChild() ? categoryMapper.findById(category.getSiteId(), category.getParentId()) : null;
     }
 
-    /** 栏目列表里点开关：只改是否显示，别的都不动。没有这个栏目返回 null */
+    /** 栏目列表里点开关：只改导航里显不显示，别的都不动。没有这个栏目返回 null */
     public Category setVisible(int siteId, int id, boolean visible) {
         Category category = categoryMapper.findById(siteId, id);
         if (category == null) {

@@ -345,15 +345,6 @@ a {
     color: var(--color-muted);
 }
 
-/* 一排勾选框（勾选框由 Layui 画），比如写内容时的置顶、推荐、头条 */
-.check-group {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 4px;
-    padding: 4px 0;
-}
-
 /* 角色表单里每个菜单分组的 Layui 字段集：组名小一点，框和框之间留一点空 */
 .menu-field {
     margin: 0 0 12px;
@@ -654,8 +645,14 @@ a {
     width: auto;
 }
 
-.toolbar-search .layui-input {
+/* 只管搜索词输入框。Layui 画的下拉框里显示选中项的那个框也叫 layui-input，不能跟着变宽，
+   否则会比下拉框本身宽，盖住右边的下拉框和按钮 */
+.toolbar-search > .layui-input {
     width: 220px;
+}
+
+.toolbar-search .layui-form-select .layui-input {
+    width: 100%;
 }
 
 /* 前面带图标的搜索框（Layui 的 layui-input-wrap）：外面那层定宽，输入框占满它 */

@@ -35,7 +35,7 @@ public final class TableSql {
 
     /**
      * 栏目数据表上给列表和调用内容用的索引：名字 → 包含的列。都以 category_id 开头，只在一个栏目的内容里排。
-     * 建表时照这里建；以后改了，要再写一个数据库更新把已有的栏目表也改成这样（例子见 ContentCategoryColumnMigration）
+     * 建表时照这里建；以后改了，要再写一个数据库更新（Java 写的升级步骤）把已有的表也改成这样
      */
     public static final Map<String, String> LIST_INDEXES = listIndexes();
 

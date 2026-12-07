@@ -1,5 +1,6 @@
 <#import "/admin/layout.ftlh" as layout>
 <#import "/common/pager.ftlh" as pager>
+<#import "/admin/content/search-bar.ftlh" as searchBar>
 
 <#-- 做完操作要回到原来那一页、原来的搜索条件，所以每个操作的表单里都带着它们 -->
 <#macro keepPlace>
@@ -15,11 +16,6 @@
     <@keepPlace />
     <button type="submit" class="layui-btn layui-btn-xs<#if danger> layui-btn-danger<#else> layui-btn-primary</#if>">${label}</button>
 </form>
-</#macro>
-
-<#-- 筛选状态的下拉框里的一项 -->
-<#macro statusOption value label>
-<option value="${value}"<#if filter.status?? && filter.status == value> selected</#if>>${label}</option>
 </#macro>
 
 <#-- 面包屑最后一级是正在看的栏目；一个能发内容的栏目都没有时只到"内容管理" -->
@@ -39,30 +35,8 @@
 <#else>
 <#assign baseUrl = rc.contextPath + "/admin/content/" + category.id>
 <div class="toolbar">
-    <form class="toolbar-search layui-form" method="get" action="${baseUrl}">
-        <div class="layui-input-wrap">
-            <div class="layui-input-prefix"><i class="layui-icon layui-icon-search"></i></div>
-            <input class="layui-input" name="keyword" type="text" value="${filter.keyword!}" maxlength="50" placeholder="标题或副标题里的字">
-        </div>
-        <select class="layui-select" name="status">
-            <option value="">全部状态</option>
-            <@statusOption value=0 label="草稿" />
-            <@statusOption value=1 label="已发布" />
-            <@statusOption value=2 label="已下线" />
-            <@statusOption value=3 label="待审核" />
-            <@statusOption value=4 label="在回收站" />
-        </select>
-        <select class="layui-select" name="mark">
-            <option value="">不限</option>
-            <#list marks as item>
-            <option value="${item.code}"<#if filter.mark?? && filter.mark == item.code> selected</#if>>只看${item.label}的</option>
-            </#list>
-        </select>
-        <button type="submit" class="layui-btn layui-btn-primary"><i class="layui-icon layui-icon-search"></i> 搜索</button>
-        <#if !filter.empty>
-        <a href="${baseUrl}">清除条件</a>
-        </#if>
-    </form>
+    <#-- 搜索提交到「全站内容」页，搜全站，不只是这个栏目 -->
+    <@searchBar.bar filter=filter marks=marks categories=searchCategories />
     <a class="layui-btn" href="${baseUrl}/new"><i class="layui-icon layui-icon-add-1"></i> 新增${category.name}</a>
 </div>
 <#-- 批量操作的表单。勾选框在下面的表格里，用 form="batchForm" 归到这个表单：表格每一行里还有自己的小表单，表单不能套表单 -->

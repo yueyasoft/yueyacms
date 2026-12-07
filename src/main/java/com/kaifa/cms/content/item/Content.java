@@ -1,7 +1,6 @@
 package com.kaifa.cms.content.item;
 
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -85,11 +84,6 @@ public class Content {
     /** 发布时间的文字形式，没发布过返回空字符串 */
     public String getPublishAtText() {
         return TimeText.format(publishAt);
-    }
-
-    /** 发布时间写成表单里日期时间输入框要的样子，没有返回空字符串 */
-    public String getPublishAtInput() {
-        return publishAt == null ? "" : publishAt.format(ContentInput.INPUT_TIME_FORMAT);
     }
 
     /** 修改时间的文字形式 */

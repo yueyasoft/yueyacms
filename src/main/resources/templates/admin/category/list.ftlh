@@ -31,7 +31,7 @@
                 <th>类型</th>
                 <th>网址</th>
                 <th>排序</th>
-                <th>是否显示</th>
+                <th>导航显示</th>
                 <th>操作</th>
             </tr>
         </thead>
@@ -43,7 +43,7 @@
                 <td class="cat-url">/${category.path}/</td>
                 <td class="cat-sort">${category.sort}</td>
                 <td>
-                    <#-- Layui 开关，点一下直接提交：开着是显示，关着是隐藏 -->
+                    <#-- Layui 开关，点一下直接提交：开着是导航里显示，关着是导航里不显示 -->
                     <form class="switch-form layui-form" method="post" action="${baseUrl}/${category.id}/visible">
                         <input type="hidden" name="keyword" value="${keyword}">
                         <input type="hidden" name="page" value="${page.page?c}">

@@ -158,8 +158,8 @@ public class SitePackageZip {
     }
 
     /**
-     * 读程序自带的默认站点的数据（第一次安装时写进数据库用）。files 是"文件名 → 内容"，
-     * 文件名和 zip 包里的一样（site.json、content/栏目代号.json、data/……），检查的规矩也和读 zip 一样
+     * 读程序自带的默认站点（第一次安装时用）。files 是"文件名 → 内容"，文件名和 zip 包里的一样
+     * （site.json、content/栏目代号.json、data/……、template/、theme/、upload/），检查的规矩也和读 zip 一样
      */
     public SitePackage read(Map<String, byte[]> files) {
         SitePackage sitePackage = new SitePackage();
@@ -182,10 +182,10 @@ public class SitePackageZip {
     }
 
     /**
-     * 把 zip 包里的数据文件（站点清单、各栏目的内容、零散的表）取出来放进 folder，模板、样式、上传的文件不取。
-     * folder 里原来的数据文件先清掉。导出默认站点时用
+     * 把整个 zip 包原样放进 folder：站点清单、各栏目的内容、零散的表、模板、样式文件夹里的文件、上传的文件。
+     * folder 里原来的东西先全部清掉，站点里删掉的东西不会留在里面。导出默认站点时用
      */
-    public void extractData(Path zipFile, Path folder) {
+    public void extractAll(Path zipFile, Path folder) {
         try {
             if (Files.isDirectory(folder)) {
                 try (var old = Files.walk(folder)) {
@@ -194,15 +194,19 @@ public class SitePackageZip {
                     }
                 }
             }
+            Path root = folder.toAbsolutePath().normalize();
             try (ZipFile zip = new ZipFile(zipFile.toFile(), StandardCharsets.UTF_8)) {
                 Enumeration<? extends ZipEntry> entries = zip.entries();
                 while (entries.hasMoreElements()) {
                     ZipEntry entry = entries.nextElement();
-                    String name = entry.getName();
-                    if (entry.isDirectory() || !isDataFile(name)) {
+                    if (entry.isDirectory()) {
                         continue;
                     }
-                    Path target = folder.resolve(name);
+                    // 包是程序自己刚生成的，这里再挡一下：文件只能放在 folder 里面
+                    Path target = root.resolve(entry.getName()).normalize();
+                    if (!target.startsWith(root)) {
+                        throw new IllegalStateException("包里有不合规则的文件名：" + entry.getName());
+                    }
                     Files.createDirectories(target.getParent());
                     try (InputStream in = zip.getInputStream(entry)) {
                         Files.copy(in, target);
@@ -210,28 +214,21 @@ public class SitePackageZip {
                 }
             }
         } catch (IOException e) {
-            throw new UncheckedIOException("取出数据文件失败：" + folder, e);
+            throw new UncheckedIOException("放出站点数据包失败：" + folder, e);
         }
     }
 
-    /** 从文件夹里读数据文件（extractData 放出来的那些），给 read(Map) 用：文件名 → 内容 */
-    public Map<String, byte[]> readDataFolder(Path folder) {
+    /** 从文件夹里读出整个包（extractAll 放出来的那些），给 read(Map) 用：文件名 → 内容 */
+    public Map<String, byte[]> readFolder(Path folder) {
         Map<String, byte[]> files = new LinkedHashMap<>();
         try (var walk = Files.walk(folder)) {
             for (Path path : walk.filter(Files::isRegularFile).sorted().toList()) {
-                String name = folder.relativize(path).toString().replace('\\', '/');
-                if (isDataFile(name)) {
-                    files.put(name, Files.readAllBytes(path));
-                }
+                files.put(folder.relativize(path).toString().replace('\\', '/'), Files.readAllBytes(path));
             }
         } catch (IOException e) {
-            throw new UncheckedIOException("读数据文件失败：" + folder, e);
+            throw new UncheckedIOException("读站点数据包失败：" + folder, e);
         }
         return files;
-    }
-
-    private boolean isDataFile(String name) {
-        return name.equals(MANIFEST) || name.startsWith(CONTENT_FOLDER) || name.startsWith(DATA_FOLDER);
     }
 
     /** 包里除了站点清单以外的一个文件：按它在哪个文件夹分给对应的读法 */

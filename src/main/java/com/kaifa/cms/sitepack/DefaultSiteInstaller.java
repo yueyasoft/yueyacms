@@ -17,10 +17,10 @@ import com.kaifa.cms.system.site.Site;
 import com.kaifa.cms.system.site.SiteService;
 
 /**
- * 程序第一次启动时装好默认站点（我们自己的官网），和帝国、WordPress 装好就自带一个站点一样：
- * 模板、样式、图片这些文件拷程序时已经放在 template/127.0.0.1、jingtai/127.0.0.1 里了，
- * 栏目和内容这些数据在程序文件夹的 default-site 里（在开发电脑上用 导出默认站点.bat 导出的，见 DefaultSiteExporter），
- * 这里把它们写进数据库，再把网页生成一遍。没有这个文件夹时只建一个空的默认站点。
+ * 程序第一次启动时装好默认站点（我们自己的官网），和帝国、WordPress 装好就自带一个站点一样。
+ * 整个站点都在程序文件夹的 default-site 里（在开发电脑上用 导出默认站点.bat 导出的，见 DefaultSiteExporter）：
+ * 数据、模板、样式、上传的图片都在，这里把数据写进数据库、文件放回站点的文件夹，再把网页生成一遍。
+ * 没有这个文件夹时程序启动不了。
  * 只在全新安装时做一次：默认站点还没有域名、也没有栏目。装好以后它的域名就是 127.0.0.1，以后启动不会再装，
  * 改了、删了栏目也不会再冒出来；老数据库换新包也不会装。
  */
@@ -38,7 +38,7 @@ public class DefaultSiteInstaller {
     private final GenerateJobs jobs;
     private final StaticGenerator generator;
     private final SitemapGenerator sitemap;
-    /** 程序文件夹里默认站点数据的文件夹（default-site），里面的文件和整站数据包里的一样（site.json、content/、data/） */
+    /** 程序文件夹里默认站点的文件夹（default-site），里面的东西和整站数据包里的一样（site.json、content/、data/、template/、theme/、upload/） */
     private final Path dataFolder;
 
     public DefaultSiteInstaller(SiteService siteService, SitePackageService packageService,
@@ -62,15 +62,14 @@ public class DefaultSiteInstaller {
         if (site == null || site.getDomain() != null || site.getCategoryCount() > 0) {
             return;
         }
+        if (!Files.isDirectory(dataFolder)) {
+            throw new IllegalStateException("没有找到默认站点的数据文件夹 " + dataFolder.toAbsolutePath() + "，装不了默认站点");
+        }
         log.info("全新安装：正在装默认站点 {}", DOMAIN);
         site.setDomain(DOMAIN);
         siteService.save(site);
         Site installed = siteService.find(site.getId());
-        if (Files.isDirectory(dataFolder)) {
-            packageService.install(installed, packageZip.read(packageZip.readDataFolder(dataFolder)));
-        } else {
-            log.warn("没有找到默认站点的数据文件夹 {}，只建了一个空的默认站点", dataFolder.toAbsolutePath());
-        }
+        packageService.install(installed, packageZip.read(packageZip.readFolder(dataFolder)));
         jobs.start("安装默认站点", report -> {
             generator.home(installed, report);
             generator.categoryPages(installed, report);

@@ -192,13 +192,10 @@ public class CategoryController {
             return form(category, model, keyword, page, size, canPick);
         }
         operateLog.record(MENU, id == null ? "新增栏目" : "修改栏目", describe(category));
-        // 改了英文代号（网址变了）或者设成了不显示：原来网址下的静态页面不能再留着
+        // 改了英文代号（网址变了）：原来网址下的静态页面不能再留着
         Category after = categoryService.find(category.getSiteId(), category.getId());
         if (before != null && after != null && !before.getPath().equals(after.getPath())) {
             generator.removeCategory(category.getSiteId(), before.getPath());
-        }
-        if (before != null && after != null && !after.isVisible()) {
-            generator.removeCategory(after);
         }
         redirect.addFlashAttribute("message", (id == null ? "栏目已建好，可以直接去发内容。" : "栏目已保存。")
                 + GENERATE_HINT);
@@ -209,7 +206,7 @@ public class CategoryController {
         return REDIRECT_LIST;
     }
 
-    /** 列表里的显示开关：隐藏以后网站上这个栏目的页面要删掉，导航要重新生成 */
+    /** 列表里的导航显示开关：只管导航里有没有这个栏目，改了以后导航要重新生成 */
     @PostMapping("/{id}/visible")
     public String toggleVisible(@PathVariable int id,
             @RequestParam(defaultValue = "false") boolean visible,
@@ -221,11 +218,9 @@ public class CategoryController {
         if (category == null) {
             redirect.addFlashAttribute("error", "栏目不存在，可能已被删除");
         } else {
-            operateLog.record(MENU, visible ? "显示栏目" : "隐藏栏目", describe(category));
-            if (!visible) {
-                generator.removeCategory(category);
-            }
-            redirect.addFlashAttribute("message", (visible ? "栏目已显示。" : "栏目已隐藏。") + GENERATE_HINT);
+            operateLog.record(MENU, visible ? "栏目设为导航显示" : "栏目设为导航不显示", describe(category));
+            redirect.addFlashAttribute("message",
+                    (visible ? "已设为导航显示。" : "已设为导航不显示。") + GENERATE_HINT);
         }
         // 回到列表时保持原来的搜索条件和页码
         redirect.addAttribute("keyword", keyword);

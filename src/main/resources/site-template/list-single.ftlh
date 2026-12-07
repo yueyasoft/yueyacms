@@ -3,7 +3,7 @@
      category 是当前栏目。要放别的内容，用 contentList 标签取，例如：
      <@contentList category="xinwen" order="latest" count=5 ; items><#list items as item><a href="${urls.content(item)}">${item.title}</a></#list></@contentList> -->
 <#import "layout.ftlh" as layout>
-<@layout.page title=(category.title!category.name) keywords=category.keywords!"" description=category.description!"" activeId=(category.parent.id)!category.id>
+<@layout.page title=category.title!"" keywords=category.keywords!"" description=category.description!"" activeId=(category.parent.id)!category.id>
 <@layout.breadcrumb category=category />
 <h1 class="section-title">${category.name}</h1>
 <div class="article">

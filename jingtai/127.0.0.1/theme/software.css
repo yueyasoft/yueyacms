@@ -1,0 +1,301 @@
+/* 软件下载的样式：列表页（list_ruanjian.ftlh）一行一个软件、详情页（detail_software_ruanjian.ftlh）的信息卡、下载按钮、截图。
+   颜色、字体、按钮沿用 front.css。选项卡在 tabs.css。 */
+
+@import url("tabs.css");
+
+/* ---------- 图标：圆角方块，没传缩略图时是一块浅灰 ---------- */
+
+.sw-icon {
+    flex: none;
+    display: block;
+    width: 72px;
+    height: 72px;
+    overflow: hidden;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+}
+
+.sw-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.sw-icon-large {
+    width: 96px;
+    height: 96px;
+    border-radius: 24px;
+}
+
+.sw-version {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 8px;
+    font: 500 12px/1.5 var(--mono);
+    vertical-align: middle;
+    color: var(--muted);
+    background: var(--soft);
+    border: 1px solid var(--line);
+}
+
+/* ---------- 列表：一行一个软件 ---------- */
+
+.sw-page {
+    padding: 32px 0 72px;
+}
+
+.sw-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sw-item {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 24px 16px;
+    border-bottom: 1px solid var(--line);
+    transition: background .2s;
+}
+
+.sw-item:hover {
+    background: #fafafa;
+}
+
+.sw-item-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.sw-item-title {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.4;
+}
+
+.sw-item-title a:hover {
+    text-decoration: underline;
+}
+
+.sw-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+/* 一个标签都没有、一个下载按钮都没有时整行不占地方（模板里留着空格，用不了 :empty） */
+.sw-chips:not(:has(span)) {
+    display: none;
+}
+
+.sw-chips span {
+    padding: 1px 8px;
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--soft);
+}
+
+.sw-item-desc {
+    margin: 8px 0 0;
+    font-size: 14px;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.sw-item-side {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    min-width: 120px;
+}
+
+.sw-item-date,
+.sw-item-count {
+    font: 12px/1.5 var(--mono);
+    color: var(--dim);
+}
+
+.sw-item-btn {
+    height: 36px;
+    margin-top: 6px;
+    padding: 0 26px;
+}
+
+/* ---------- 详情：顶部信息卡 ---------- */
+
+.sw-detail {
+    padding: 24px 0 72px;
+}
+
+.sw-card {
+    margin-top: 20px;
+    padding: 32px;
+    border: 1px solid var(--line);
+    background:
+        linear-gradient(#f6f6f6 1px, transparent 1px),
+        linear-gradient(90deg, #f6f6f6 1px, transparent 1px);
+    background-size: 32px 32px;
+}
+
+.sw-card-head {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.sw-title {
+    margin: 0;
+    font-size: clamp(24px, 3vw, 32px);
+    line-height: 1.3;
+}
+
+.sw-subtitle {
+    margin: 8px 0 0;
+    color: var(--muted);
+}
+
+.sw-facts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    margin: 28px 0 0;
+    background: var(--line);
+    border: 1px solid var(--line);
+}
+
+.sw-facts > div {
+    padding: 14px 16px;
+    background: #fff;
+}
+
+.sw-facts dt {
+    font-size: 12px;
+    color: var(--dim);
+}
+
+.sw-facts dd {
+    margin: 2px 0 0;
+    font-weight: 500;
+    word-break: break-all;
+}
+
+.sw-facts a {
+    text-decoration: underline;
+}
+
+.sw-downloads {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.sw-downloads:not(:has(a, span)) {
+    display: none;
+}
+
+.sw-extract {
+    padding: 0 14px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.sw-extract b {
+    font-family: var(--mono);
+    color: var(--ink);
+}
+
+/* ---------- 详情：截图，一行排开左右划 ---------- */
+
+.sw-shots {
+    margin-top: 48px;
+}
+
+.sw-block-title {
+    margin: 0 0 16px;
+    font-size: 18px;
+}
+
+.sw-shots-row {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    scroll-snap-type: x mandatory;
+}
+
+.sw-shots-row a {
+    flex: none;
+    scroll-snap-align: start;
+}
+
+.sw-shots-row img {
+    display: block;
+    height: 320px;
+    width: auto;
+    border: 1px solid var(--line);
+}
+
+/* 更新说明、安装说明：照填的样子一行一行显示 */
+.sw-plain {
+    max-width: 760px;
+    white-space: pre-line;
+    color: #333;
+}
+
+/* ---------- 窄屏 ---------- */
+
+@media (max-width: 960px) {
+    .sw-facts {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+    .sw-item {
+        flex-wrap: wrap;
+        gap: 14px;
+        padding: 18px 4px;
+    }
+
+    .sw-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+    }
+
+    .sw-item-side {
+        flex-direction: row;
+        align-items: center;
+        width: 100%;
+        gap: 12px;
+    }
+
+    .sw-item-btn {
+        margin: 0 0 0 auto;
+    }
+
+    .sw-card {
+        padding: 20px;
+    }
+
+    .sw-icon-large {
+        width: 72px;
+        height: 72px;
+        border-radius: 18px;
+    }
+
+    .sw-shots-row img {
+        height: 240px;
+    }
+}

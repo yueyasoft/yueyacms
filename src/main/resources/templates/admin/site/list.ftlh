@@ -44,7 +44,7 @@
                 </div>
                 <#elseif item.domain??>
                 <form method="post" action="${baseUrl}/${item.id}/api-key">
-                    <button type="submit" class="layui-btn layui-btn-xs layui-btn-primary">开通（生成密钥）</button>
+                    <button type="submit" class="layui-btn layui-btn-xs layui-btn-primary">开通</button>
                 </form>
                 </#if>
             </td>
@@ -64,7 +64,7 @@
                 </#if>
                 <#if item.id != currentSiteId>
                 <#if adminSiteUrls[item.id?c]??>
-                <a class="layui-btn layui-btn-xs layui-btn-primary" href="${adminSiteUrls[item.id?c]}">进这个站点的后台</a>
+                <a class="layui-btn layui-btn-xs layui-btn-primary" href="${adminSiteUrls[item.id?c]}">进入后台</a>
                 </#if>
                 <#if !item.defaultSite>
                 <form method="post" action="${baseUrl}/${item.id}/delete" data-confirm="确定删除这个站点吗？它生成的页面、上传的图片和附件、样式会一起删掉，不能恢复。">

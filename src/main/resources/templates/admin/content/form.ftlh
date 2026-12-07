@@ -6,7 +6,7 @@
     crumbs=[{"name": "后台首页", "url": "/admin"}, {"name": "内容管理", "url": "/admin/content"}, {"name": category.name, "url": "/admin/content/" + category.id?c}, {"name": (isNew?then("新增", "修改") + category.name), "url": ""}]>
 <#-- 照 WordPress 写文章页排：左边宽栏放写的东西（标题、副标题、栏目字段、搜索引擎设置），
      右边窄栏放设置（发布、缩略图、标签、其他），发布那张卡片往下滚时一直留在屏幕上。屏幕窄时右栏排到下面。
-     表单由 Layui 渲染（勾选框）；日期时间框带 data-datetime，由 admin.js 接上日期选择器 -->
+     表单由 Layui 渲染（栏目字段里的下拉框）；栏目字段里的日期时间框带 data-datetime，由 admin.js 接上日期选择器 -->
 <form class="layui-form" method="post" action="${baseUrl}/save">
     <#if !isNew>
     <input type="hidden" name="id" value="${content.id}">
@@ -45,25 +45,14 @@
             <div class="layui-card post-publish">
                 <div class="layui-card-header">发布</div>
                 <div class="layui-card-body">
+                    <#-- 置顶、推荐、头条、排序在列表里改；发布时间第一次发布时自动记下，更新时间每次保存自动变，这里只显示 -->
                     <#if !isNew>
                     <div class="post-status">
                         <div>状态：<span class="<#if content.published>layui-badge layui-bg-green<#elseif content.pending>layui-badge layui-bg-orange<#else>layui-badge-rim</#if>">${content.statusText}</span></div>
-                        <#if content.updatedAt??><div>最后修改：${content.updatedAtText}</div></#if>
+                        <#if content.publishAt??><div>发布时间：${content.publishAtText}</div></#if>
+                        <#if content.updatedAt??><div>更新时间：${content.updatedAtText}</div></#if>
                     </div>
                     </#if>
-                    <div class="form-row">
-                        <label class="form-label" for="publishAt">发布时间</label>
-                        <input class="layui-input" id="publishAt" name="publishAt" type="text" value="${content.publishAtInput}" data-datetime autocomplete="off">
-                    </div>
-                    <div class="form-row">
-                        <label class="form-label" for="sort">排序</label>
-                        <input class="layui-input" id="sort" name="sort" type="number" value="${content.sort}" required>
-                    </div>
-                    <div class="form-row check-group">
-                        <input type="checkbox" name="top" value="true" title="置顶"<#if content.top> checked</#if>>
-                        <input type="checkbox" name="recommend" value="true" title="推荐"<#if content.recommend> checked</#if>>
-                        <input type="checkbox" name="headline" value="true" title="头条"<#if content.headline> checked</#if>>
-                    </div>
                     <#-- 要审核的人："发布"是"提交审核"；已经是待审核的不用再提交，只有保存 -->
                     <div class="post-actions">
                         <button type="submit" name="action" value="save" class="layui-btn<#if !(content.published || (needReview && content.pending))> layui-btn-primary</#if>">${isNew?then("存为草稿", "保存")}</button>

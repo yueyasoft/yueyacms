@@ -70,7 +70,10 @@ public class StatService {
         this.siteService = siteService;
         this.schema = schema;
         this.recorder = recorder;
-        this.keepDays = Math.max(1, keepDays);
+        if (keepDays < 1) {
+            throw new IllegalArgumentException("配置文件里的 cms.stat.keep-days 要填 1 或者更大的数字，现在是 " + keepDays);
+        }
+        this.keepDays = keepDays;
     }
 
     /** 一段时间：from（含）到 to（不含） */

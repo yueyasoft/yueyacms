@@ -74,9 +74,8 @@ public class CategoryPackageService {
         this.packageZip = packageZip;
     }
 
-    /** 导入的结果。hidden 是导入后设成不显示的栏目，网站上原来生成好的页面要删掉 */
-    public record Result(int created, int updated, int skipped, int filesWritten, List<String> errors,
-            List<Category> hidden) {
+    /** 导入的结果 */
+    public record Result(int created, int updated, int skipped, int filesWritten, List<String> errors) {
     }
 
     /** 导出时能勾选的样式文件：站点样式文件夹里的全部文件，例如 theme/docs.css */
@@ -215,7 +214,6 @@ public class CategoryPackageService {
         int updated = 0;
         int skipped = 0;
         List<String> errors = new ArrayList<>();
-        List<String> hiddenCodes = new ArrayList<>();
         // 先导大栏目再导下级栏目：下级栏目要挂到上级下面，上级得先在
         for (boolean children : List.of(false, true)) {
             for (int i = 0; i < plan.categories().size(); i++) {
@@ -243,17 +241,12 @@ public class CategoryPackageService {
                         categoryService.save(category);
                         updated++;
                     }
-                    if (!entry.isVisible()) {
-                        hiddenCodes.add(row.code());
-                    }
                 } catch (BusinessException e) {
                     errors.add("栏目「" + row.name() + "」没导入：" + e.getMessage());
                 }
             }
         }
-        List<Category> hidden = categoryService.list(siteId).stream()
-                .filter(category -> hiddenCodes.contains(category.getCode())).toList();
-        return new Result(created, updated, skipped, filesWritten, errors, hidden);
+        return new Result(created, updated, skipped, filesWritten, errors);
     }
 
     /** 只有不导入的栏目（类型对不上的）在用的模板：这些不放进站点，免得多出没人用的模板 */

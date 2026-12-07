@@ -9,23 +9,21 @@
 <#assign downloadUrl = "">
 <#assign version = "">
 
-<#-- title 是页面自己的标题，后面接站点名称；keywords、description 不传就用站点设置里的；
+<#-- title 是页面自己的标题，后面接站点名称；keywords、description 不传就不输出；
      activeId 是导航里要高亮的栏目编号，0 表示高亮"首页"；
      css、js 是这一页另外要用的样式、脚本文件名（放在样式文件夹 theme 里），例如标签调用页的 docs.css、docs.js -->
 <#macro page title="" keywords="" description="" activeId=0 css="" js="">
-<#local pageKeywords = keywords?has_content?then(keywords, site.keywords!"")>
-<#local pageDescription = description?has_content?then(description, site.description!"")>
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><#if title?has_content>${title} - </#if>${site.name}</title>
-<#if pageKeywords?has_content>
-<meta name="keywords" content="${pageKeywords}">
+<#if keywords?has_content>
+<meta name="keywords" content="${keywords}">
 </#if>
-<#if pageDescription?has_content>
-<meta name="description" content="${pageDescription}">
+<#if description?has_content>
+<meta name="description" content="${description}">
 </#if>
 <link rel="stylesheet" href="${rc.contextPath}${styleUrl}">
 <#if css?has_content>

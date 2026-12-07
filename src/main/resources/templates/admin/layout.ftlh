@@ -39,6 +39,8 @@
 <#else>
 <a class="menu-leaf" href="${rc.contextPath}${menu.path}">暂无栏目</a>
 </#list>
+<#-- 所有栏目的内容放在一页搜、筛（contentSearch 为真表示现在就在这一页） -->
+<a class="menu-leaf<#if menu.code == active && (contentSearch!false)> active</#if>" href="${rc.contextPath}/admin/content/search">全站内容</a>
 <#-- 所有栏目回收站里的内容放在一页看（recycleBin 为真表示现在就在这一页） -->
 <a class="menu-leaf<#if menu.code == active && (recycleBin!false)> active</#if>" href="${rc.contextPath}/admin/content/recycle">回收站</a>
 </#macro>

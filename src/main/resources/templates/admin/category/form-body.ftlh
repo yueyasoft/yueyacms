@@ -63,7 +63,7 @@
         <input class="layui-input" id="pageSize" name="pageSize" type="number" value="${category.pageSize}" min="1" max="100" required>
     </div>
     <div class="form-row">
-        <input type="checkbox" name="visible" value="true" title="在网站上显示这个栏目"<#if category.visible> checked</#if>>
+        <input type="checkbox" name="visible" value="true" title="导航显示"<#if category.visible> checked</#if>>
     </div>
     <#-- 选模板：只有能管模板的人看得到。新建时类型还能换，三种模板全放进来，由 category-form.js 按选的类型挑出能用的；
          修改时类型定了，这里直接只放能用的。"单独建一套"就是用网址名称起名建这个栏目自己的模板 -->

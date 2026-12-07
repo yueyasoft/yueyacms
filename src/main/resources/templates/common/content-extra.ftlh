@@ -1,6 +1,23 @@
 <#-- 内容页上的几个小块，各站点的内容模板都可以用。
      模板开头写 <#import "/common/content-extra.ftlh" as extra>，然后在要显示的地方调用。 -->
 
+<#-- 按字段代号找 fieldViews 里的那一项（有字段名称、文字、图片），找不到返回空字符串。
+     自己排版的内容模板用：${extra.field(fieldViews, "price").field.name}；先用 extra.filled 判断有没有填 -->
+<#function field views code>
+    <#list views as view>
+        <#if view.field.code == code>
+            <#return view>
+        </#if>
+    </#list>
+    <#return "">
+</#function>
+
+<#-- 按字段代号看这一项有没有填东西：<#if extra.filled(fieldViews, "gallery")> -->
+<#function filled views code>
+    <#local view = field(views, code)>
+    <#return view?has_content && view.filled>
+</#function>
+
 <#-- 浏览量。先显示生成页面时的数字，页面打开后脚本会去计数并换成最新的数字。content 是当前这条内容 -->
 <#macro views content>
 <span data-views-url="${rc.contextPath}${urls.hit(content)}">${content.views}</span>

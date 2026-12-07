@@ -13,7 +13,8 @@ import com.kaifa.cms.content.field.FieldType;
  * 全部栏目类型：文章、产品、软件下载、图片集、视频、招聘、案例、单页。栏目类型是固定的，用户不能自己加。
  * 标题、关键词、描述、副标题、缩略图、标签、作者、来源这些每个栏目都有，不在这里；
  * 这里列的是每种类型自己特有的字段，新建栏目时照着建，发内容的页面也就照着出。
- * 要加新的类型，在这个文件里加。已经用出去的类型不要改字段：改了只对以后新建的栏目有效，老栏目不会跟着变。
+ * 要加新的类型，在这个文件里加。已经用出去的类型要加字段：加在这里，另外写一个数据库升级步骤给已有的这类栏目补上
+ * （例子见 ProductContactFieldsMigration），老库升级后和新建的栏目一模一样。
  */
 @Component
 public class BuiltInCategoryTypes {
@@ -21,6 +22,11 @@ public class BuiltInCategoryTypes {
     /** 新建栏目时默认选中的类型 */
     public static final String DEFAULT_CODE = "article";
     private static final String SINGLE_PAGE_CODE = "page";
+    /** 产品类型的代号 */
+    public static final String PRODUCT_CODE = "product";
+    /** 产品后来加的两个字段的英文代号（第 2 号数据库升级给已有的产品栏目补上，见 ProductContactFieldsMigration） */
+    public static final String PRODUCT_CONTACT_PHONE = "contact_phone";
+    public static final String PRODUCT_COMPANY_ADDRESS = "company_address";
 
     private final Map<String, CategoryTypeDefinition> types = new LinkedHashMap<>();
 
@@ -30,7 +36,7 @@ public class BuiltInCategoryTypes {
                 text("editor", "责任编辑"),
                 images("gallery", "图集"),
                 file("attachment", "附件"));
-        add("product", "产品",
+        add(PRODUCT_CODE, "产品",
                 text("model", "型号"),
                 text("brand", "品牌"),
                 indexed(decimal("price", "价格")),
@@ -42,7 +48,10 @@ public class BuiltInCategoryTypes {
                 area("features", "产品特点"),
                 rich("detail", "详细介绍"),
                 file("manual", "说明书下载"),
-                url("buy_url", "购买网址"));
+                url("buy_url", "购买网址"),
+                // 下面两个是第 2 号数据库升级加的，已有的产品栏目由 ProductContactFieldsMigration 补上
+                text(PRODUCT_CONTACT_PHONE, "联系电话"),
+                text(PRODUCT_COMPANY_ADDRESS, "公司地址"));
         add("software", "软件下载",
                 text("version", "版本号"),
                 text("file_size", "软件大小"),

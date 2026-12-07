@@ -102,6 +102,8 @@ public class ContentController {
         model.addAttribute("page", contentService.page(category, filter, page));
         model.addAttribute("filter", filter);
         model.addAttribute("marks", ContentMark.values());
+        // 搜索条上能选的栏目（搜索提交到全站内容页，见 ContentSearchController）
+        model.addAttribute("searchCategories", categoryService.writableList(currentSite.getId()));
         boolean review = needsReview(loginUser);
         model.addAttribute("needReview", review);
         model.addAttribute("batchActions", ContentBatchAction.available(review, filter.isRecycleBin()));
@@ -140,6 +142,10 @@ public class ContentController {
                 tagService.tagText(category, id), model);
     }
 
+    /**
+     * 保存内容。置顶、推荐、头条、排序只在列表里改，发布时间在第一次发布时自动记下，表单里都没有，这里也不收，
+     * 保存修改时也不动它们（见 ContentMapper.update）
+     */
     @PostMapping("/{categoryId}/save")
     public String save(@PathVariable int categoryId,
             @RequestParam(required = false) Long id,
@@ -151,11 +157,6 @@ public class ContentController {
             @RequestParam(defaultValue = "") String description,
             @RequestParam(defaultValue = "") String source,
             @RequestParam(defaultValue = "") String sourceUrl,
-            @RequestParam(defaultValue = "") String publishAt,
-            @RequestParam(defaultValue = "false") boolean recommend,
-            @RequestParam(defaultValue = "false") boolean headline,
-            @RequestParam(defaultValue = "0") int sort,
-            @RequestParam(defaultValue = "false") boolean top,
             @RequestParam(defaultValue = "") String tags,
             @RequestParam(defaultValue = "") String action,
             @RequestParam Map<String, String> parameters,
@@ -175,10 +176,6 @@ public class ContentController {
         content.setDescription(description);
         content.setSource(source);
         content.setSourceUrl(sourceUrl);
-        content.setRecommend(recommend);
-        content.setHeadline(headline);
-        content.setSort(sort);
-        content.setTop(top);
         content.setCreatedBy(loginUser.getId());
         Map<String, String> rawFields = ContentInput.rawFields(parameters);
         boolean publish = ACTION_PUBLISH.equals(action);
@@ -194,7 +191,6 @@ public class ContentController {
             generator.track(change, id);
         }
         try {
-            content.setPublishAt(ContentInput.parseTime(publishAt));
             contentService.save(category, content, rawFields, tags, publish, review);
         } catch (BusinessException e) {
             // 新增到一半失败时编号可能已经填上，恢复成提交时的样子，表单才会仍然按"新增"显示

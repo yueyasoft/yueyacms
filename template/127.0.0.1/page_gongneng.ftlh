@@ -1,6 +1,6 @@
 <#-- 功能介绍（单页栏目）：不发内容，整页写在这里。category 是当前栏目 -->
 <#import "layout.ftlh" as layout>
-<@layout.page title=(category.title!category.name) keywords=category.keywords!"" description=category.description!"" activeId=category.id>
+<@layout.page title=category.title!"" keywords=category.keywords!"" description=category.description!"" activeId=category.id>
 <section class="page-hero">
     <div class="container">
         <p class="eyebrow">FEATURES</p>

@@ -2,7 +2,7 @@
      页面里的示例代码本身就是模板写法，整段用 noparse 包着，生成时原样输出，不会被当成真的标签执行。
      左边目录的样式、代码块的"复制"按钮在样式文件夹的 docs.css、docs.js 里 -->
 <#import "layout.ftlh" as layout>
-<@layout.page title=(category.title!category.name) keywords=category.keywords!"" description=category.description!"" activeId=category.id css="docs.css" js="docs.js">
+<@layout.page title=category.title!"" keywords=category.keywords!"" description=category.description!"" activeId=category.id css="docs.css" js="docs.js">
 <section class="page-hero">
     <div class="container">
         <p class="eyebrow">TEMPLATE TAGS</p>
@@ -225,7 +225,7 @@
             <h2>要知道的几点</h2>
             <ol class="doc-list">
                 <li><b>只取本站的</b>：只能取到本站点里"显示"的栏目的已发布内容，别的站点取不到。</li>
-                <li><b>栏目代号写错不报错</b>：写了不存在或者不显示的栏目代号，当作没有内容，页面照常显示。单页栏目没有内容，取出来是空的。</li>
+                <li><b>栏目代号、标签写错会报错</b>：写了站点里没有的栏目代号或者标签，这一页生成不出来，生成结果里会写明原因。单页栏目没有内容，取出来是空的。</li>
                 <li><b>数量不够有多少给多少</b>。</li>
                 <li><b>页面是静态文件</b>：取到什么是在"生成页面那一刻"定下来的。<code>random</code> 每次生成换一批，访客刷新不会变；<code>hot</code> 按生成那一刻的浏览量排，浏览量变了要重新生成才更新。</li>
                 <li><b>发布后自动更新的范围</b>：发布一篇内容只会自动重新生成这篇、它的上一篇下一篇、首页、所在栏目和相关标签的前 2 页；别的页面上调用的内容，要到「生成静态」把那一类页面重新生成才更新。</li>

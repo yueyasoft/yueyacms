@@ -9,6 +9,7 @@ import org.apache.ibatis.annotations.Select;
 
 import com.kaifa.cms.content.category.Category;
 import com.kaifa.cms.content.item.Content;
+import com.kaifa.cms.content.item.ContentFilter;
 import com.kaifa.cms.content.item.ContentRef;
 
 /**
@@ -59,24 +60,38 @@ public interface ContentQueryMapper {
             @Param("fromId") long fromId, @Param("q") ContentQuery q, @Param("excludeId") Long excludeId);
 
     /**
-     * 站内搜索共用的部分：标题里含有搜索词的已发布内容，在指定的几个栏目里找。一个栏目查一次，再合到一起。
+     * 跨栏目搜索共用的部分：在指定的几个栏目里找，一个栏目查一次，再合到一起。
      * pattern 是模糊匹配的写法（前后带百分号，搜索词里的特殊符号已经处理过）。
+     * filter 是 null 时是前台站内搜索：只要已发布的，只看标题；
+     * 不是 null 时是后台全站内容：pattern 不是 null 才按标题和副标题找，按 filter 里的状态、记号筛，没选状态时不含回收站里的。
      */
     String TITLE_MATCHES = " FROM (<foreach collection='categories' item='category' separator=' UNION ALL '>"
             + "SELECT #{category.id} AS category_id, id AS content_id, publish_at FROM `${category.tableName}`"
-            + " WHERE category_id = #{category.id} AND status = " + Content.STATUS_PUBLISHED
-            + " AND title LIKE #{pattern}"
+            + " WHERE category_id = #{category.id}"
+            + "<choose><when test='filter == null'>"
+            + " AND status = " + Content.STATUS_PUBLISHED + " AND title LIKE #{pattern}"
+            + "</when><otherwise>"
+            + "<if test='pattern != null'> AND (title LIKE #{pattern} OR short_title LIKE #{pattern})</if>"
+            + "<if test='filter.status != null'> AND status = #{filter.status}</if>"
+            + "<if test='filter.status == null'> AND status != " + Content.STATUS_DELETED + "</if>"
+            + "<if test='filter.markColumn != null'> AND `${filter.markColumn}` = 1</if>"
+            + "</otherwise></choose>"
             + "</foreach>) found";
 
-    /** 标题里含有搜索词的已发布内容有多少条。categories 不能是空的 */
+    /** 符合条件的内容有多少条。categories 不能是空的 */
     @Select("<script>SELECT COUNT(*)" + TITLE_MATCHES + "</script>")
-    long countByTitle(@Param("categories") Collection<Category> categories, @Param("pattern") String pattern);
+    long countByTitle(@Param("categories") Collection<Category> categories, @Param("pattern") String pattern,
+            @Param("filter") ContentFilter filter);
 
-    /** 标题里含有搜索词的已发布内容各在哪个栏目、是第几号，新发布的在前。categories 不能是空的 */
+    /**
+     * 符合条件的内容各在哪个栏目、是第几号，新发布的在前（后台还没发布过的没有发布时间，排在最后）。
+     * categories 不能是空的
+     */
     @Select("<script>SELECT category_id, content_id" + TITLE_MATCHES
-            + " ORDER BY publish_at DESC, content_id DESC LIMIT #{offset}, #{limit}</script>")
+            + " ORDER BY publish_at IS NULL, publish_at DESC, content_id DESC LIMIT #{offset}, #{limit}</script>")
     List<ContentRef> findByTitle(@Param("categories") Collection<Category> categories,
-            @Param("pattern") String pattern, @Param("offset") int offset, @Param("limit") int limit);
+            @Param("pattern") String pattern, @Param("filter") ContentFilter filter,
+            @Param("offset") int offset, @Param("limit") int limit);
 
     /**
      * 打了 q 里指定的标签中任意一个的已发布内容，限定在指定的几个栏目里。标签和 categories 都不能是空的。

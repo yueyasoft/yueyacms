@@ -91,6 +91,14 @@ public class SitePackageService {
      * 内容数据是一张表一张表读、一边读一边写进压缩包的，不会把整站数据同时放进内存。
      */
     public Path exportSite(int siteId) {
+        return exportSite(siteId, new ArrayList<>());
+    }
+
+    /**
+     * 和 exportSite(siteId) 一样，另外把因为名字或格式不合规则、没能放进包里的文件（在站点静态文件夹里的位置）
+     * 加进 skipped，导出默认站点时列给开发的人看
+     */
+    public Path exportSite(int siteId, List<String> skipped) {
         Site site = requireSite(siteId);
         String prefix = site.getPrefix();
         // 还没用到过的模板、样式文件这时可能还不存在，先让它们都在，导出的包才是全的
@@ -119,14 +127,16 @@ public class SitePackageService {
             byte[] data = packageZip.acceptsThemeFile(file) ? staticStore.read(prefix, file) : null;
             if (data != null) {
                 sitePackage.getThemeFiles().put(file, data);
+            } else {
+                skipped.add(file);
             }
         }
         for (String file : staticStore.listFiles(prefix, UPLOAD_FOLDER)) {
-            if (UploadStorage.isStoredFile(file)) {
-                byte[] data = staticStore.read(prefix, file);
-                if (data != null) {
-                    sitePackage.getUploadFiles().put(file, data);
-                }
+            byte[] data = UploadStorage.isStoredFile(file) ? staticStore.read(prefix, file) : null;
+            if (data != null) {
+                sitePackage.getUploadFiles().put(file, data);
+            } else {
+                skipped.add(file);
             }
         }
         try {
@@ -178,11 +188,14 @@ public class SitePackageService {
     }
 
     /**
-     * 程序自带的默认站点第一次安装：站点是空的，模板、样式、图片这些文件拷程序时已经放在站点的文件夹里了，
-     * 这里把栏目和内容这些数据写进数据库（栏目的数据表照常由建栏目时建），和整站导入用的是同一套步骤
+     * 程序自带的默认站点第一次安装：站点是空的，把包里的栏目、内容这些数据写进数据库（栏目的数据表照常由建栏目时建），
+     * 模板、样式、上传的文件放回站点的文件夹，和整站导入用的是同一套步骤。
+     * 以前导出的默认站点只有数据、没有模板，那时模板是跟着程序文件夹拷过去的，这种就照旧从站点的模板文件夹里读
      */
     public void install(Site site, SitePackage sitePackage) {
-        readTemplates(site.getPrefix(), sitePackage);
+        if (sitePackage.getTemplates().isEmpty()) {
+            readTemplates(site.getPrefix(), sitePackage);
+        }
         checkCategories(sitePackage);
         checkTemplates(sitePackage);
         try {

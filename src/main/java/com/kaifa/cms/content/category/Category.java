@@ -21,7 +21,7 @@ public class Category {
     private int parentId;
     /** 上级栏目的英文代号，从数据库读栏目时一起带出来，没有上级是 null */
     private String parentCode;
-    /** 前台用：上级栏目（没有是 null）和显示中的下级栏目，由 CategoryService.visibleList 填上 */
+    /** 前台用：上级栏目（没有是 null）和下级栏目，由 CategoryService.navList、frontFlat 填上 */
     private Category parent;
     private List<Category> children = new ArrayList<>();
     private String name;
@@ -37,6 +37,7 @@ public class Category {
     /** 给搜索引擎看的栏目简介，可以不填 */
     private String description;
     private int sort;
+    /** 导航里显不显示这个栏目。只管导航，栏目页、内容页照样生成 */
     private boolean visible = true;
     /** 栏目页每页显示几条内容 */
     private int pageSize = DEFAULT_PAGE_SIZE;

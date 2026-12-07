@@ -30,10 +30,10 @@ public class FrontHitController {
         this.viewCounter = viewCounter;
     }
 
-    /** 返回 {"views": 最新的浏览量}。栏目不显示、内容不存在或没发布，都当作不存在 */
+    /** 返回 {"views": 最新的浏览量}。栏目不存在、内容不存在或没发布，都当作不存在 */
     @PostMapping(FrontUrls.HIT_PATTERN)
     public Map<String, Long> hit(@PathVariable String code, @PathVariable long id) {
-        Category category = categoryService.visibleFlat(currentSite.getId()).stream()
+        Category category = categoryService.frontFlat(currentSite.getId()).stream()
                 .filter(item -> item.getCode().equals(code))
                 .findFirst()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));

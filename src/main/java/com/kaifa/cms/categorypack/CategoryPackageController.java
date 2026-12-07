@@ -31,11 +31,9 @@ import com.kaifa.cms.admin.menu.AdminMenu;
 import com.kaifa.cms.admin.menu.MenuService;
 import com.kaifa.cms.common.BusinessException;
 import com.kaifa.cms.common.StringUtils;
-import com.kaifa.cms.content.category.Category;
 import com.kaifa.cms.content.category.CategoryService;
 import com.kaifa.cms.content.type.CategoryTypeDefinition;
 import com.kaifa.cms.content.type.CategoryTypeService;
-import com.kaifa.cms.generate.StaticGenerator;
 import com.kaifa.cms.system.log.OperateLogService;
 import com.kaifa.cms.system.site.CurrentSite;
 import com.kaifa.cms.template.TemplateService;
@@ -77,18 +75,16 @@ public class CategoryPackageController {
     private final MenuService menuService;
     private final CurrentSite currentSite;
     private final OperateLogService operateLog;
-    private final StaticGenerator generator;
 
     public CategoryPackageController(CategoryPackageService packageService, CategoryService categoryService,
             CategoryTypeService typeService, MenuService menuService, CurrentSite currentSite,
-            OperateLogService operateLog, StaticGenerator generator) {
+            OperateLogService operateLog) {
         this.packageService = packageService;
         this.categoryService = categoryService;
         this.typeService = typeService;
         this.menuService = menuService;
         this.currentSite = currentSite;
         this.operateLog = operateLog;
-        this.generator = generator;
     }
 
     @GetMapping("/export")
@@ -220,9 +216,6 @@ public class CategoryPackageController {
             return REDIRECT_IMPORT;
         } finally {
             discard(session);
-        }
-        for (Category hidden : result.hidden()) {
-            generator.removeCategory(hidden);
         }
         String summary = "新建 " + result.created() + " 个栏目，更新 " + result.updated() + " 个，跳过 "
                 + result.skipped() + " 个，放进 " + result.filesWritten() + " 个文件";

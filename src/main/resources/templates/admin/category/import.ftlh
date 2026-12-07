@@ -7,7 +7,7 @@
 <form class="pack-upload" method="post" action="${baseUrl}/import/upload" enctype="multipart/form-data">
     <input class="layui-input" type="file" name="file" accept=".zip" required>
     <div class="form-actions">
-        <button type="submit" class="layui-btn"><i class="layui-icon layui-icon-upload"></i> 上传，看看会怎么导入</button>
+        <button type="submit" class="layui-btn"><i class="layui-icon layui-icon-upload"></i> 上传</button>
         <a class="layui-btn layui-btn-primary" href="${rc.contextPath}/admin/category"><i class="layui-icon layui-icon-left"></i> 返回</a>
     </div>
 </form>
@@ -71,7 +71,7 @@
                         <#elseif row.action().name() == "UNUSED">
                         <span class="layui-badge-rim">用它的栏目不导入，不放</span>
                         <#else>
-                        <span class="layui-badge layui-bg-orange">站点里有，内容不一样</span>
+                        <span class="layui-badge layui-bg-orange">站点里有，模板不一样</span>
                         <span class="pack-overwrite"><input type="checkbox" name="overwriteFiles" value="${row.file()}" title="用包里的覆盖"></span>
                         <#if row.usedBy()?has_content><span class="pack-used">（这些栏目在用，覆盖后跟着变：${row.usedBy()}）</span></#if>
                         </#if>
@@ -88,7 +88,7 @@
 
     <div class="form-actions">
         <button type="submit" class="layui-btn">确认导入</button>
-        <button type="submit" class="layui-btn layui-btn-primary" formaction="${baseUrl}/import/cancel" formnovalidate>不导了</button>
+        <button type="submit" class="layui-btn layui-btn-primary" formaction="${baseUrl}/import/cancel" formnovalidate>取消</button>
     </div>
 </form>
 </#if>

@@ -2,7 +2,6 @@ package com.kaifa.cms.front;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,10 +26,10 @@ import com.kaifa.cms.template.SiteTemplateStore;
 /**
  * 前台（访客看到的网站）的几种页面：首页、栏目页、内容页、标签页、搜索结果页、找不到页面，在这里取数据、套模板，拼成网页文字。
  * 首页、标签页用站点的首页模板、标签页模板；栏目页、内容页用这个栏目自己固定的列表模板、内容模板。
- * 只显示设为"显示"的栏目和"已发布"的内容。拼好的文字由生成静态页面的地方写成文件，这里不写文件。
+ * 只显示"已发布"的内容；栏目设成导航不显示的，只是导航里没有它，页面照样有。拼好的文字由生成静态页面的地方写成文件，这里不写文件。
  * <p>
  * 模板里能用的东西：site 站点、nav 导航里的栏目（只有大栏目，每个大栏目的 children 是它的下级栏目）、
- * categories 前台能看到的全部栏目（大栏目和下级栏目都在里面）、urls 拼网址的工具、
+ * categories 站点的全部栏目（大栏目和下级栏目都在里面）、urls 拼网址的工具、
  * prefix 站点的前缀（域名，也是它的模板文件夹的名字）、styleUrl 站点样式文件的网址；
  * 首页另有 contents；栏目页另有 category（下级栏目的 category.parent 是它的大栏目，大栏目的 category.children
  * 是它的下级栏目）、page（大栏目的栏目页连下级栏目的内容一起列）；
@@ -75,12 +74,8 @@ public class FrontPages {
         // 公共外框、页头导航、底部别的模板都要引用，样式和脚本页面里要用，先保证它们在
         siteService.templateFile(site, SiteTemplateStore.LAYOUT);
         siteAssets.ensure(site.getPrefix());
-        List<Category> nav = categoryService.visibleList(site.getId());
-        List<Category> categories = new ArrayList<>();
-        for (Category top : nav) {
-            categories.add(top);
-            categories.addAll(top.getChildren());
-        }
+        List<Category> nav = categoryService.navList(site.getId());
+        List<Category> categories = categoryService.frontFlat(site.getId());
         Map<String, Object> shared = new HashMap<>();
         shared.put("site", site);
         shared.put("nav", nav);
@@ -184,7 +179,7 @@ public class FrontPages {
 
     /**
      * 页面上用的栏目要带着上下级（模板里要用 category.parent、category.children，大栏目的列表要连下级栏目的内容）：
-     * 前台能看到的就换成 SiteView 里那个；看不到的（后台预览隐藏栏目的内容）照原样
+     * 换成 SiteView 里那个；SiteView 里没有的（上级栏目认不出来的）照原样
      */
     private Category shown(SiteView view, Category category) {
         Category found = view.find(category.getId());

@@ -108,6 +108,12 @@ public interface ContentMapper {
     List<Content> findPublishedByIds(@Param("table") String table,
             @Param("categoryIds") Collection<Integer> categoryIds, @Param("ids") Collection<Long> ids);
 
+    /** 按编号取一批内容，不管什么状态，顺序不保证。ids 不能是空的 */
+    @Select("<script>SELECT " + BASE_COLUMNS + " FROM `${table}` WHERE" + IN_CATEGORIES + " AND id IN"
+            + " <foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach></script>")
+    List<Content> findByIds(@Param("table") String table,
+            @Param("categoryIds") Collection<Integer> categoryIds, @Param("ids") Collection<Long> ids);
+
     /** 生成静态页面用：已发布内容的编号，从小到大，只要比 afterId 大的，一次最多 limit 个 */
     @Select("<script>SELECT id FROM `${table}`" + PUBLISHED
             + " AND id > #{afterId} ORDER BY id LIMIT #{limit}</script>")
@@ -152,15 +158,12 @@ public interface ContentMapper {
 
     /**
      * 修改一条内容，不改状态。fields 的每一项是一个栏目字段的名字（key）和新的值（value）。
-     * 发布时间：表单里填了就改成填的，没填就保持原来的。
+     * 置顶、推荐、头条、排序只在列表里改，发布时间第一次发布时自动记下，这里都不动；更新时间由数据库自动改成现在
      */
     @Update("<script>UPDATE `${table}` SET title = #{content.title}, short_title = #{content.subtitle},"
             + " keywords = #{content.keywords}, description = #{content.description},"
             + " cover = #{content.cover}, author = #{content.author}, source = #{content.source},"
-            + " source_url = #{content.sourceUrl}, is_recommend = #{content.recommend},"
-            + " is_headline = #{content.headline},"
-            + " publish_at = COALESCE(#{content.publishAt}, publish_at), is_top = #{content.top},"
-            + " sort = #{content.sort}"
+            + " source_url = #{content.sourceUrl}"
             + "<foreach collection='fields' index='column' item='value'>, `${column}` = #{value}</foreach>"
             + " WHERE id = #{content.id} AND" + IN_CATEGORY + "</script>")
     int update(@Param("table") String table, @Param("categoryId") int categoryId,

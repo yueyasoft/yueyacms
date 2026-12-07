@@ -3,7 +3,7 @@
 <@layout.page title="https 证书" active="site"
     crumbs=[{"name": "后台首页", "url": "/admin"}, {"name": "站点管理", "url": "/admin/site"}, {"name": "https 证书", "url": ""}]>
 <div class="toolbar">
-    <a class="layui-btn layui-btn-primary" href="${rc.contextPath}/admin/site"><i class="layui-icon layui-icon-left"></i> 返回站点管理</a>
+    <a class="layui-btn layui-btn-primary" href="${rc.contextPath}/admin/site"><i class="layui-icon layui-icon-left"></i> 返回</a>
 </div>
 <#if httpsProblem??>
 <div class="alert alert-error">${httpsProblem}</div>
@@ -14,7 +14,7 @@
     <#if enabled>
     <p>已开启 https。证书到期日：${expireDay}；证书是给这些名字的：${certNames}</p>
     <form method="post" action="${baseUrl}/delete" data-confirm="确定删除证书吗？删除后这个站点只能用 http 访问。">
-        <button type="submit" class="layui-btn layui-btn-sm layui-btn-danger">删除证书（关闭 https）</button>
+        <button type="submit" class="layui-btn layui-btn-sm layui-btn-danger">删除证书</button>
     </form>
     <#else>
     <p>还没有开启 https。</p>
@@ -34,7 +34,7 @@
             <input class="layui-input" id="key" type="file" name="key" required>
         </div>
         <div class="form-actions">
-            <button type="submit" class="layui-btn">${enabled?then("换上这张证书", "上传并开启 https")}</button>
+            <button type="submit" class="layui-btn">上传</button>
         </div>
     </form>
     </div>

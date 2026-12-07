@@ -1,7 +1,7 @@
 <#-- 更新动态（文章栏目）的列表模板：category 是当前栏目，page 是已发布文章的一页 -->
 <#import "layout.ftlh" as layout>
 <#import "/common/pager.ftlh" as pager>
-<@layout.page title=(category.title!category.name) keywords=category.keywords!"" description=category.description!"" activeId=category.id>
+<@layout.page title=category.title!"" keywords=category.keywords!"" description=category.description!"" activeId=category.id>
 <section class="page-hero">
     <div class="container">
         <p class="eyebrow">CHANGELOG</p>

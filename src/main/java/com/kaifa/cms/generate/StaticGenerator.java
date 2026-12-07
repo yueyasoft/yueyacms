@@ -60,7 +60,10 @@ public class StaticGenerator {
     public StaticGenerator(FrontPages pages, FrontUrls urls, StaticStore store, SiteService siteService,
             ContentService contentService, TagService tagService, CategoryService categoryService,
             @Value("${cms.quick-list-pages}") int quickListPages) {
-        this.quickListPages = Math.max(1, quickListPages);
+        if (quickListPages < 1) {
+            throw new IllegalArgumentException("配置文件里的 cms.quick-list-pages 要填 1 或者更大的数字，现在是 " + quickListPages);
+        }
+        this.quickListPages = quickListPages;
         this.pages = pages;
         this.urls = urls;
         this.store = store;
@@ -103,7 +106,7 @@ public class StaticGenerator {
         writeHome(pages.open(site), report);
     }
 
-    /** 生成所有显示中的栏目的栏目页（各分页都生成），不生成内容页 */
+    /** 生成全部栏目的栏目页（各分页都生成），不生成内容页 */
     public void categoryPages(Site site, GenerateReport report) {
         SiteView view = pages.open(site);
         long total = 0;
@@ -117,12 +120,11 @@ public class StaticGenerator {
         }
     }
 
-    /** 生成一个栏目的栏目页（各分页都生成）。栏目设成了不显示的话，把它的页面删掉 */
+    /** 生成一个栏目的栏目页（各分页都生成）。栏目已经不在了就什么都不做 */
     public void categoryPages(Site site, Category asked, GenerateReport report) {
         SiteView view = pages.open(site);
         Category category = view.find(asked.getId());
         if (category == null) {
-            removeCategory(asked);
             return;
         }
         report.setTotal(listPageCount(category));
@@ -130,7 +132,7 @@ public class StaticGenerator {
         writeCategoryPages(view, category, ALL_PAGES, report);
     }
 
-    /** 生成所有显示中的栏目的全部内容页，不生成栏目页。单页栏目没有内容页 */
+    /** 生成全部栏目的全部内容页，不生成栏目页。单页栏目没有内容页 */
     public void contentPages(Site site, GenerateReport report) {
         SiteView view = pages.open(site);
         long total = 0;
@@ -144,12 +146,11 @@ public class StaticGenerator {
         }
     }
 
-    /** 生成一个栏目的全部内容页。栏目设成了不显示的话，把它的页面删掉 */
+    /** 生成一个栏目的全部内容页。栏目已经不在了就什么都不做 */
     public void contentPages(Site site, Category asked, GenerateReport report) {
         SiteView view = pages.open(site);
         Category category = view.find(asked.getId());
         if (category == null) {
-            removeCategory(asked);
             return;
         }
         report.setTotal(contentPageCount(category));
@@ -184,7 +185,7 @@ public class StaticGenerator {
     }
 
     /**
-     * 栏目被删除或者设成不显示以后，把它在网站上的页面都删掉：栏目页的文件夹；
+     * 栏目被删除以后，把它在网站上的页面都删掉：栏目页的文件夹；
      * 下级栏目的内容页放在大栏目的文件夹里，要一个一个删掉（大栏目的文件夹整个删了，里面的就都没了）
      */
     public void removeCategory(Category category) {
@@ -245,7 +246,7 @@ public class StaticGenerator {
         SiteView view = pages.open(site);
         Category category = view.find(change.getCategory().getId());
         if (category == null) {
-            // 不显示的栏目前台没有页面，改它的内容不用生成什么
+            // 栏目已经不在了，不用生成什么
             return;
         }
         Set<Long> contentIds = new LinkedHashSet<>(change.getContentIds());

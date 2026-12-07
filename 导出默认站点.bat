@@ -6,7 +6,7 @@ echo 正在导出默认站点 127.0.0.1
 java -Dfile.encoding=UTF-8 -jar "%~dp0target\cms.jar" --spring.main.web-application-type=none --cms.export-default-site=default-site
 if errorlevel 1 goto fail
 echo.
-echo 导出好了，在 default-site 文件夹
+echo 导出好了，在 default-site 文件夹（数据、模板、样式、图片都在里面）
 goto end
 :nojar
 echo 找不到 target\cms.jar

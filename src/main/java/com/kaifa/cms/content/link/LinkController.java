@@ -59,7 +59,7 @@ public class LinkController {
         return form(link, model);
     }
 
-    /** 排序没填或者填的不是数字就当 0；填错了留在表单页，已经填的不丢 */
+    /** 填错了留在表单页，已经填的不丢 */
     @PostMapping("/save")
     public String save(@RequestParam(required = false) Long id, @RequestParam(defaultValue = "") String name,
             @RequestParam(defaultValue = "") String url, @RequestParam(defaultValue = "") String sort,
@@ -68,9 +68,9 @@ public class LinkController {
         link.setId(id);
         link.setName(name);
         link.setUrl(url);
-        link.setSort(sortNumber(sort));
         link.setVisible(visible);
         try {
+            link.setSort(sortNumber(sort));
             linkService.save(currentSite.getId(), link);
         } catch (BusinessException e) {
             model.addAttribute("error", e.getMessage());
@@ -102,7 +102,7 @@ public class LinkController {
         try {
             return Integer.parseInt(text.trim());
         } catch (NumberFormatException e) {
-            return 0;
+            throw new BusinessException("排序要填数字");
         }
     }
 

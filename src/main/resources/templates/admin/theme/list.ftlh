@@ -3,7 +3,7 @@
 <@layout.page title="模板图片" active="category"
     crumbs=[{"name": "后台首页", "url": "/admin"}, {"name": "模板管理", "url": "/admin/template"}, {"name": "模板图片", "url": ""}]>
 <div class="toolbar">
-    <a class="layui-btn layui-btn-primary" href="${rc.contextPath}/admin/template"><i class="layui-icon layui-icon-left"></i> 返回模板管理</a>
+    <a class="layui-btn layui-btn-primary" href="${rc.contextPath}/admin/template"><i class="layui-icon layui-icon-left"></i> 返回</a>
 </div>
 <div class="layui-card">
     <div class="layui-card-body">

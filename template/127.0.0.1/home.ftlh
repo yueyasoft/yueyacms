@@ -1,6 +1,6 @@
 <#-- 首页模板 -->
 <#import "layout.ftlh" as layout>
-<@layout.page title=site.title!"永久免费的开源建站系统" description="月涯CMS：永久免费的开源建站系统。一套程序管多个网站，页面全部生成成静态文件，自带 https，不用另外装别的软件。">
+<@layout.page title=site.title!"" description="月涯CMS：永久免费的开源建站系统。一套程序管多个网站，页面全部生成成静态文件，自带 https，不用另外装别的软件。">
 <section class="hero">
     <div class="container hero-inner">
         <div class="hero-text">

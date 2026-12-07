@@ -38,12 +38,13 @@ import freemarker.template.utility.DeepUnwrap;
  * </pre>
  * 可以写的条件（都可以不写）：
  * category 从哪些栏目里取：current 当前栏目，all 全部栏目，others 除当前栏目以外的，或者写栏目英文代号（多个用逗号隔开）。
+ * 写的英文代号站点里没有就报错。
  * 指到大栏目时（current 在大栏目的页面上、或者写大栏目的英文代号），连它的下级栏目一起取，和大栏目的栏目页一样；
  * 不写时：在栏目页、内容页上是当前栏目，在首页、标签页上是全部栏目；
  * order 排法：latest 最新（默认），hot 浏览量最多，random 随机；
  * count 取多少条，默认 10，最多 100；
  * sameTags=true 只要和当前这条内容有相同标签的（只能用在内容页上）；
- * tag 只要打了这个标签的，写标签名称，多个用逗号隔开；
+ * tag 只要打了这个标签的，写标签名称，多个用逗号隔开，写的标签站点里没有就报错；
  * coverOnly=true 只要有缩略图的；recommend=true 只要推荐的；headline=true 只要头条的；top=true 只要置顶的；
  * excludeCurrent=false 不排除当前这条内容（默认排除，只在内容页上有意义）。
  * 取到的每一条有标题、副标题、描述、缩略图、作者、发布时间、浏览量、所属栏目，
@@ -89,13 +90,13 @@ public class ContentListDirective implements TemplateDirectiveModel {
         Category currentCategory = (Category) pageVariable(env, "category");
         Content currentContent = (Content) pageVariable(env, "content");
         @SuppressWarnings("unchecked")
-        List<Category> visibleCategories = (List<Category>) pageVariable(env, "categories");
-        if (site == null || visibleCategories == null) {
+        List<Category> allCategories = (List<Category>) pageVariable(env, "categories");
+        if (site == null || allCategories == null) {
             throw new TemplateModelException(NAME + " 只能用在前台页面的模板里");
         }
 
         ContentQuery query = new ContentQuery();
-        query.setCategories(categories(text(params, "category"), currentCategory, visibleCategories));
+        query.setCategories(categories(text(params, "category"), currentCategory, allCategories));
         query.setOrder(order(text(params, "order")));
         query.setCount(count(params));
         query.setCoverOnly(flag(params, "coverOnly", false));
@@ -111,12 +112,12 @@ public class ContentListDirective implements TemplateDirectiveModel {
         body.render(env.getOut());
     }
 
-    /** 从哪些栏目里取。只会取到前台显示的栏目 */
-    private List<Category> categories(String text, Category current, List<Category> visible)
+    /** 从哪些栏目里取。all 是站点的全部栏目 */
+    private List<Category> categories(String text, Category current, List<Category> all)
             throws TemplateModelException {
         String choice = text == null ? (current == null ? ALL : CURRENT) : text.trim();
         if (ALL.equals(choice)) {
-            return visible;
+            return all;
         }
         if (CURRENT.equals(choice) || OTHERS.equals(choice)) {
             if (current == null) {
@@ -124,24 +125,26 @@ public class ContentListDirective implements TemplateDirectiveModel {
                         + "\" 只能用在栏目页和内容页上，这个页面没有当前栏目");
             }
             boolean wantCurrent = CURRENT.equals(choice);
-            List<Integer> currentIds = withChildren(visible, current.getId());
-            return visible.stream().filter(item -> currentIds.contains(item.getId()) == wantCurrent).toList();
+            List<Integer> currentIds = withChildren(all, current.getId());
+            return all.stream().filter(item -> currentIds.contains(item.getId()) == wantCurrent).toList();
         }
         List<String> codes = Arrays.stream(choice.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList();
         List<Integer> chosenIds = new ArrayList<>();
         for (String code : codes) {
-            // 写了不存在或者不显示的栏目就当它没有内容，不让整个页面出错：栏目以后可能被隐藏或删掉
-            visible.stream().filter(item -> item.getCode().equals(code)).findFirst()
-                    .ifPresent(item -> chosenIds.addAll(withChildren(visible, item.getId())));
+            Category chosen = all.stream().filter(item -> item.getCode().equals(code)).findFirst().orElse(null);
+            if (chosen == null) {
+                throw new TemplateModelException(NAME + " 的 category 里写的 " + code + " 不是这个站点的栏目英文代号");
+            }
+            chosenIds.addAll(withChildren(all, chosen.getId()));
         }
-        return visible.stream().filter(item -> chosenIds.contains(item.getId())).toList();
+        return all.stream().filter(item -> chosenIds.contains(item.getId())).toList();
     }
 
-    /** 这个栏目和它显示中的下级栏目的编号（下级栏目没有下级，就是它自己） */
-    private List<Integer> withChildren(List<Category> visible, Integer id) {
+    /** 这个栏目和它的下级栏目的编号（下级栏目没有下级，就是它自己） */
+    private List<Integer> withChildren(List<Category> all, Integer id) {
         List<Integer> ids = new ArrayList<>();
         ids.add(id);
-        visible.stream().filter(item -> item.getParentId() == id).forEach(item -> ids.add(item.getId()));
+        all.stream().filter(item -> item.getParentId() == id).forEach(item -> ids.add(item.getId()));
         return ids;
     }
 
@@ -190,10 +193,14 @@ public class ContentListDirective implements TemplateDirectiveModel {
         }
         if (tagText != null) {
             for (String name : tagText.split("[,，]")) {
-                Tag tag = name.isBlank() ? null : tagService.findByName(site.getId(), name.trim());
-                if (tag != null) {
-                    tagIds.add(tag.getId());
+                if (name.isBlank()) {
+                    continue;
                 }
+                Tag tag = tagService.findByName(site.getId(), name.trim());
+                if (tag == null) {
+                    throw new TemplateModelException(NAME + " 的 tag 里写的 " + name.trim() + " 不是这个站点的标签");
+                }
+                tagIds.add(tag.getId());
             }
         }
         return tagIds;

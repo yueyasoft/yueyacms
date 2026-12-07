@@ -41,6 +41,26 @@ public class CategoryFieldService {
 
     /** 给栏目加一个字段：在栏目的数据表里加上这个字段，再记下字段的定义 */
     public void add(Category category, CategoryField field) {
+        normalize(field);
+        if (fieldMapper.countByCode(category.getId(), field.getCode()) > 0) {
+            throw new BusinessException(CODE_USED_MESSAGE);
+        }
+        schema.addColumn(category.getTableName(), field);
+        if (field.isIndexed()) {
+            schema.addIndex(category.getTableName(), field.getCode());
+        }
+        try {
+            fieldMapper.insert(field);
+        } catch (DuplicateKeyException e) {
+            throw new BusinessException(CODE_USED_MESSAGE);
+        }
+    }
+
+    /**
+     * 检查一个字段的定义，并按类型补上默认值（单行文字默认最多 200 个字、小数默认 2 位，用不上的设置清掉）。
+     * 新建栏目加字段、数据库升级给已有的栏目补字段都先过这里，补出来的字段和新建的一模一样
+     */
+    public static void normalize(CategoryField field) {
         field.setName(TextInput.trimToNull(field.getName()));
         field.setHint(TextInput.trimToNull(field.getHint()));
         if (field.getName() == null) {
@@ -57,9 +77,6 @@ public class CategoryFieldService {
         if (TableSql.FIXED_COLUMNS.contains(code)) {
             throw new BusinessException("英文代号 " + code + " 是每个栏目都有的固定字段，不能再用");
         }
-        if (fieldMapper.countByCode(category.getId(), code) > 0) {
-            throw new BusinessException(CODE_USED_MESSAGE);
-        }
         FieldType type = field.getFieldType();
         if (type == null) {
             throw new BusinessException("字段「" + field.getName() + "」没有类型");
@@ -68,18 +85,9 @@ public class CategoryFieldService {
         field.setDecimalScale(type == FieldType.DECIMAL ? checkedScale(field.getDecimalScale()) : null);
         field.setOptions(type == FieldType.SELECT ? checkedOptions(field) : null);
         field.setIndexed(field.isIndexed() && type.isIndexable());
-        schema.addColumn(category.getTableName(), field);
-        if (field.isIndexed()) {
-            schema.addIndex(category.getTableName(), code);
-        }
-        try {
-            fieldMapper.insert(field);
-        } catch (DuplicateKeyException e) {
-            throw new BusinessException(CODE_USED_MESSAGE);
-        }
     }
 
-    private int checkedTextLength(Integer maxLength) {
+    private static int checkedTextLength(Integer maxLength) {
         int length = maxLength == null ? TEXT_DEFAULT_LENGTH : maxLength;
         if (length < 1 || length > FieldType.TEXT_MAX_LENGTH_LIMIT) {
             throw new BusinessException("最多字数要在 1 到 " + FieldType.TEXT_MAX_LENGTH_LIMIT + " 之间");
@@ -87,7 +95,7 @@ public class CategoryFieldService {
         return length;
     }
 
-    private int checkedScale(Integer decimalScale) {
+    private static int checkedScale(Integer decimalScale) {
         int scale = decimalScale == null ? DECIMAL_DEFAULT_SCALE : decimalScale;
         if (scale < 0 || scale > FieldType.DECIMAL_SCALE_LIMIT) {
             throw new BusinessException("小数位数要在 0 到 " + FieldType.DECIMAL_SCALE_LIMIT + " 之间");
@@ -96,7 +104,7 @@ public class CategoryFieldService {
     }
 
     /** 整理下拉选择的选项：去掉空行和重复的，一行一个 */
-    private String checkedOptions(CategoryField field) {
+    private static String checkedOptions(CategoryField field) {
         List<String> options = field.getOptionList();
         if (options.isEmpty()) {
             throw new BusinessException("字段「" + field.getName() + "」没有选项");

@@ -14,6 +14,7 @@ import com.kaifa.cms.common.StringUtils;
 import com.kaifa.cms.content.category.Category;
 import com.kaifa.cms.content.field.SiteTables;
 import com.kaifa.cms.content.item.Content;
+import com.kaifa.cms.content.item.ContentFilter;
 import com.kaifa.cms.content.item.ContentRef;
 import com.kaifa.cms.content.item.ContentService;
 
@@ -66,19 +67,36 @@ public class ContentQueryService {
     }
 
     /**
-     * 站内搜索：在指定的几个栏目里找标题含有 keyword 的已发布内容，新发布的在前，取其中一页。
+     * 前台站内搜索：在指定的几个栏目里找标题含有 keyword 的已发布内容，新发布的在前，取其中一页。
      * keyword 是空的、或者一个栏目都没有，结果就是空的。
      */
     public PageResult<Content> searchByTitle(List<Category> categories, String keyword, int page, int pageSize) {
-        if (categories.isEmpty() || keyword == null || keyword.isBlank()) {
+        return search(categories, keyword, null, page, pageSize);
+    }
+
+    /**
+     * 后台全站内容：几个栏目的内容合在一起，按 filter 筛——填了搜索词就找标题或副标题含有它的，再按状态、记号筛
+     * （没选状态时不含回收站里的）；不管发没发布，新发布的在前，取其中一页。什么条件都没填就是全部内容。
+     */
+    public PageResult<Content> searchAll(List<Category> categories, ContentFilter filter, int page, int pageSize) {
+        return search(categories, filter.getKeyword(), filter, page, pageSize);
+    }
+
+    /** filter 是 null 时是前台搜索（只要已发布的，必须有搜索词），见 ContentQueryMapper.TITLE_MATCHES */
+    private PageResult<Content> search(List<Category> categories, String keyword, ContentFilter filter,
+            int page, int pageSize) {
+        boolean noKeyword = keyword == null || keyword.isBlank();
+        if (categories.isEmpty() || (filter == null && noKeyword)) {
             return new PageResult<>(List.of(), 1, pageSize, 0);
         }
         String pattern = StringUtils.likePattern(keyword);
-        long total = queryMapper.countByTitle(categories, pattern);
+        long total = queryMapper.countByTitle(categories, pattern, filter);
         int validPage = PageResult.clampPage(page, pageSize, total);
-        List<ContentRef> refs = queryMapper.findByTitle(categories, pattern,
+        List<ContentRef> refs = queryMapper.findByTitle(categories, pattern, filter,
                 PageResult.offset(validPage, pageSize), pageSize);
-        return new PageResult<>(contentService.byRefs(refs, categories), validPage, pageSize, total);
+        List<Content> items = filter == null ? contentService.byRefs(refs, categories)
+                : contentService.byRefsAnyStatus(refs, categories);
+        return new PageResult<>(items, validPage, pageSize, total);
     }
 
     private List<ContentRef> byTags(ContentQuery query) {
