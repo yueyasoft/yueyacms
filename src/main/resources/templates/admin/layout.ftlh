@@ -27,22 +27,18 @@
 <#macro menuIcon code>
 <i class="layui-icon ${menuIcons[code]!"layui-icon-circle"} menu-icon" aria-hidden="true"></i>
 </#macro>
-<#-- 能展开的菜单右边的箭头：展开时朝下，收起时朝左（朝左靠样式转过去） -->
-<#macro menuArrow>
-<i class="layui-icon layui-icon-down menu-arrow" aria-hidden="true"></i>
-</#macro>
 <#-- 左侧"内容管理"下面列的是当前站点能发内容的栏目，点栏目看它的内容。单页栏目不发内容，不列出来。
      正在看的栏目（内容列表、写文章页面上的 category）显示成选中的样子 -->
 <#macro categoryMenus menu active>
 <#list menuCategories![] as item>
-<a class="menu-leaf<#if menu.code == active && category?? && category.id == item.id> active</#if>" href="${rc.contextPath}/admin/content/${item.id}" title="${item.name}"><#if item.child>└ </#if>${item.name}</a>
+<dd<#if menu.code == active && category?? && category.id == item.id> class="layui-this"</#if>><a href="${rc.contextPath}/admin/content/${item.id}" title="${item.name}"><#if item.child>└ </#if>${item.name}</a></dd>
 <#else>
-<a class="menu-leaf" href="${rc.contextPath}${menu.path}">暂无栏目</a>
+<dd><a href="${rc.contextPath}${menu.path}">暂无栏目</a></dd>
 </#list>
 <#-- 所有栏目的内容放在一页搜、筛（contentSearch 为真表示现在就在这一页） -->
-<a class="menu-leaf<#if menu.code == active && (contentSearch!false)> active</#if>" href="${rc.contextPath}/admin/content/search">全站内容</a>
+<dd<#if menu.code == active && (contentSearch!false)> class="layui-this"</#if>><a href="${rc.contextPath}/admin/content/search">全站内容</a></dd>
 <#-- 所有栏目回收站里的内容放在一页看（recycleBin 为真表示现在就在这一页） -->
-<a class="menu-leaf<#if menu.code == active && (recycleBin!false)> active</#if>" href="${rc.contextPath}/admin/content/recycle">回收站</a>
+<dd<#if menu.code == active && (recycleBin!false)> class="layui-this"</#if>><a href="${rc.contextPath}/admin/content/recycle">回收站</a></dd>
 </#macro>
 <#-- stylesheet：这一页自己还需要的样式文件（assets/admin 下的文件名），没有就不写。
      crumbs：面包屑，从上到下的各级，每级是一个 {"name": "名字", "url": "地址"}；最后一级是当前页，url 留空。
@@ -72,27 +68,27 @@
         <svg class="brand-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.8l9 4.8 9-4.8z" fill="#7ea2ff"/><path d="m3 12.3 9 4.8 9-4.8" fill="none" stroke="#4d7bfd" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m3 16.8 9 4.8 9-4.8" fill="none" stroke="#2f5be0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span class="brand-name">网站管理后台</span>
     </a>
-    <nav class="sidebar-menu">
-        <#-- 一级菜单点一下展开、再点一下收起，展开还是收起由 sidebar.js 照浏览器里的记录摆，这里一律先收着。
-             data-current 表示当前页面在这个一级菜单里：收着的时候名字变亮 -->
+    <#-- 左侧菜单照抄 Layui 的侧边导航（layui-nav-tree）：样子、展开收起、鼠标移上去的色条都是 Layui 自己的；
+         照 layuiAdmin 的做法，一级菜单前面带图标，二级不带、往右缩进；
+         lay-shrink="all" 是展开一个、别的自动收起。哪个展开着由 sidebar.js 照浏览器里的记录摆，这里一律先收着 -->
+    <ul class="layui-nav layui-nav-tree" lay-shrink="all" lay-filter="adminMenu">
         <#list menus as group>
-        <#assign groupCurrent = group.children?map(item -> item.code)?seq_contains(active)>
-        <div class="menu-group" data-menu="${group.code}"<#if groupCurrent> data-current</#if>>
-            <button type="button" class="menu-group-title" data-menu-toggle><@menuIcon code=group.code /><span>${group.name}</span><@menuArrow /></button>
-            <div class="menu-children">
+        <li class="layui-nav-item" data-menu="${group.code}">
+            <a href="javascript:;"><@menuIcon code=group.code />${group.name}</a>
+            <dl class="layui-nav-child">
                 <#list group.children as menu>
                 <#if menu.code == "content">
                 <@categoryMenus menu=menu active=active />
                 <#else>
-                <a class="menu-item<#if menu.code == active> active</#if>" href="${rc.contextPath}${menu.path}"><@menuIcon code=menu.code /><span>${menu.name}</span></a>
+                <dd<#if menu.code == active> class="layui-this"</#if>><a href="${rc.contextPath}${menu.path}">${menu.name}</a></dd>
                 </#if>
                 </#list>
-            </div>
-        </div>
+            </dl>
+        </li>
         <#else>
-        <div class="menu-empty">当前账号没有可用的菜单</div>
+        <li class="menu-empty">当前账号没有可用的菜单</li>
         </#list>
-    </nav>
+    </ul>
     <script src="${rc.contextPath}/assets/admin/sidebar.js"></script>
 </aside>
 <header class="topbar">

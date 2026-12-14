@@ -133,7 +133,7 @@ public class CategoryPackageController {
         }
     }
 
-    /** 没有等着确认的包时是上传的地方；有的话列出清单让人确认 */
+    /** 确认页：列出传上来的包的清单让人确认。没有等着确认的包就回栏目列表（包在列表上传） */
     @GetMapping("/import")
     public String importPage(@RequestAttribute(AdminAuthInterceptor.MENUS_ATTRIBUTE) List<AdminMenu> menus,
             HttpSession session, Model model, RedirectAttributes redirect) {
@@ -142,16 +142,18 @@ public class CategoryPackageController {
             return REDIRECT_LIST;
         }
         Pending pending = pending(session);
-        if (pending != null) {
-            try {
-                model.addAttribute("plan", packageService.plan(pending.siteId(),
-                        packageService.read(pending.file())));
-                model.addAttribute("fileName", pending.fileName());
-            } catch (BusinessException e) {
-                // 站点那边变了（比如刚有人删了模板），包对不上了：丢掉这个包，让人重新传
-                discard(session);
-                model.addAttribute("error", e.getMessage());
-            }
+        if (pending == null) {
+            return REDIRECT_LIST;
+        }
+        try {
+            model.addAttribute("plan", packageService.plan(pending.siteId(),
+                    packageService.read(pending.file())));
+            model.addAttribute("fileName", pending.fileName());
+        } catch (BusinessException e) {
+            // 站点那边变了（比如刚有人删了模板），包对不上了：丢掉这个包，让人重新传
+            discard(session);
+            redirect.addFlashAttribute("error", e.getMessage());
+            return REDIRECT_LIST;
         }
         return "admin/category/import";
     }
@@ -183,8 +185,10 @@ public class CategoryPackageController {
             temp = null;
         } catch (BusinessException e) {
             redirect.addFlashAttribute("error", e.getMessage());
+            return REDIRECT_LIST;
         } catch (IOException e) {
             redirect.addFlashAttribute("error", "上传失败，请重试");
+            return REDIRECT_LIST;
         } finally {
             StringUtils.deleteQuietly(temp);
         }
@@ -204,7 +208,7 @@ public class CategoryPackageController {
         if (pending == null || pending.siteId() != currentSite.getId()) {
             discard(session);
             redirect.addFlashAttribute("error", "没有等着导入的栏目包，请重新上传");
-            return REDIRECT_IMPORT;
+            return REDIRECT_LIST;
         }
         CategoryPackageService.Result result;
         try {
@@ -213,7 +217,7 @@ public class CategoryPackageController {
                     new HashSet<>(overwriteFiles == null ? List.of() : overwriteFiles));
         } catch (BusinessException e) {
             redirect.addFlashAttribute("error", e.getMessage());
-            return REDIRECT_IMPORT;
+            return REDIRECT_LIST;
         } finally {
             discard(session);
         }
@@ -230,7 +234,7 @@ public class CategoryPackageController {
     @PostMapping("/import/cancel")
     public String cancel(HttpSession session) {
         discard(session);
-        return REDIRECT_IMPORT;
+        return REDIRECT_LIST;
     }
 
     private Pending pending(HttpSession session) {

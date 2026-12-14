@@ -2,8 +2,8 @@
 <#import "/admin/content/fields.ftlh" as categoryFields>
 <#assign isNew = !(content.id??)>
 <#assign baseUrl = rc.contextPath + "/admin/content/" + category.id>
-<@layout.page title=isNew?then("新增", "修改") + category.name active="content"
-    crumbs=[{"name": "后台首页", "url": "/admin"}, {"name": "内容管理", "url": "/admin/content"}, {"name": category.name, "url": "/admin/content/" + category.id?c}, {"name": (isNew?then("新增", "修改") + category.name), "url": ""}]>
+<@layout.page title=isNew?then("新增内容", "修改内容") active="content"
+    crumbs=[{"name": "后台首页", "url": "/admin"}, {"name": "内容管理", "url": "/admin/content"}, {"name": category.name, "url": "/admin/content/" + category.id?c}, {"name": isNew?then("新增内容", "修改内容"), "url": ""}]>
 <#-- 照 WordPress 写文章页排：左边宽栏放写的东西（标题、副标题、栏目字段、搜索引擎设置），
      右边窄栏放设置（发布、缩略图、标签、其他），发布那张卡片往下滚时一直留在屏幕上。屏幕窄时右栏排到下面。
      表单由 Layui 渲染（栏目字段里的下拉框）；栏目字段里的日期时间框带 data-datetime，由 admin.js 接上日期选择器 -->

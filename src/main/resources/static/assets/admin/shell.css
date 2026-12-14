@@ -4,21 +4,20 @@
 :root {
     --shell-blue: #3b5bfd;
     --shell-blue-dark: #2f4be0;
-    --shell-sidebar: #0f1730;
-    --shell-sidebar-deep: #0b1226;
     --shell-border: #eef0f5;
     --shell-muted: #64748b;
     --topbar-height: 64px;
-    --sidebar-width: 216px;
+    --sidebar-width: 200px;
 }
 
-/* ---------- 左侧菜单：深蓝，从上到底 ---------- */
+/* ---------- 左侧菜单：从上到底。菜单本身照抄 Layui 的侧边导航，宽度、底色都用它的（200px、#2f363c），
+   这里只管外面这个框和左上角的标志，菜单的样子不在这里写 ---------- */
 
 .sidebar {
     top: 0;
     width: var(--sidebar-width);
-    padding: 0 12px 18px;
-    background: linear-gradient(180deg, var(--shell-sidebar), var(--shell-sidebar-deep));
+    padding: 0;
+    background: #2f363c;
 }
 
 /* 左上角标志：方块图标 + 后台名字 */
@@ -27,7 +26,6 @@
     align-items: center;
     gap: 10px;
     height: var(--topbar-height);
-    margin: 0 -12px 10px;
     padding: 0 20px;
     color: #fff;
 }
@@ -44,127 +42,7 @@
     white-space: nowrap;
 }
 
-.sidebar-menu {
-    padding-top: 6px;
-}
-
-.menu-group {
-    margin-bottom: 4px;
-}
-
-/* 一级菜单（内容管理、系统管理这些）是按钮：点一下展开，再点一下收起 */
-.menu-group-title {
-    width: 100%;
-    font-family: inherit;
-    text-align: left;
-    background: none;
-    border: 0;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 4px;
-    padding: 10px 12px;
-    border-radius: 8px;
-    font-size: 14px;
-    color: #d5dbea;
-}
-
-.menu-group-title:hover {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.07);
-}
-
-/* 当前页面在这个一级菜单里、菜单又收着：名字变亮加粗，提示"你在这里面" */
-.menu-group[data-current]:not(.open) > .menu-group-title {
-    color: #fff;
-    font-weight: bold;
-}
-
-/* 右边的箭头：展开时朝下，收起时转成朝左。打开页面摆好以后（menu-ready）点的时候才有转动的动画 */
-.menu-arrow {
-    display: inline-block;
-    font-size: 12px;
-    flex: none;
-    margin-left: auto;
-    transform: rotate(90deg);
-}
-
-.menu-ready .menu-arrow {
-    transition: transform 0.2s;
-}
-
-.open > [data-menu-toggle] .menu-arrow {
-    transform: none;
-}
-
-/* 下级菜单收起时不显示；二级菜单往右缩进一点 */
-.menu-children {
-    display: none;
-}
-
-.open > .menu-children {
-    display: block;
-}
-
-.menu-group > .menu-children .menu-item {
-    padding-left: 24px;
-}
-
-/* 内容管理下面的栏目：只有名字，和"内容管理"这几个字对齐，太长的名字后面用省略号 */
-.menu-leaf {
-    display: block;
-    margin-bottom: 4px;
-    padding: 10px 12px 10px 42px;
-    overflow: hidden;
-    border-radius: 8px;
-    font-size: 14px;
-    color: #aab4cc;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
-
-.menu-leaf:hover {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.07);
-}
-
-.menu-leaf.active,
-.menu-leaf.active:hover {
-    color: #fff;
-    background: var(--shell-blue);
-    box-shadow: 0 6px 14px rgba(59, 91, 253, 0.35);
-}
-
-
-/* 每个菜单：前面一个小图标，整行是圆角块 */
-.menu-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 4px;
-    padding: 10px 12px;
-    border-radius: 8px;
-    font-size: 14px;
-    color: #aab4cc;
-}
-
-.menu-item:hover {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.07);
-}
-
-.menu-item.active {
-    color: #fff;
-    background: var(--shell-blue);
-    box-shadow: 0 6px 14px rgba(59, 91, 253, 0.35);
-}
-
-.menu-item.active:hover {
-    background: var(--shell-blue);
-}
-
-/* 菜单前面的 Layui 图标 */
+/* 一级菜单前面、右上角头像里的 Layui 图标 */
 .menu-icon {
     width: 18px;
     flex: none;
@@ -173,8 +51,27 @@
     opacity: 0.85;
 }
 
-.menu-item.active .menu-icon {
-    opacity: 1;
+/* 一级菜单：位置照 Layui 的不动（左边留 20px），图标排在名字前面 */
+.sidebar .layui-nav-item > a .menu-icon {
+    display: inline-block;
+    width: auto;
+    margin-right: 10px;
+    font-size: 14px;
+}
+
+/* 一级菜单右边的箭头：收着时朝左，展开后朝下（AdminLTE 侧边菜单的做法）。
+   Layui 的箭头图标本来朝下，收着时转 90 度就朝左；Layui 自己是收着朝下、展开朝上，这里盖掉 */
+.sidebar .layui-nav-tree .layui-nav-more {
+    transform: rotate(90deg);
+}
+
+.sidebar .layui-nav-tree .layui-nav-itemed > a .layui-nav-more {
+    transform: none;
+}
+
+/* 二级菜单往右缩进，缩到一级菜单名字的第二个字那里 */
+.sidebar .layui-nav-tree .layui-nav-child a {
+    padding-left: 60px;
 }
 
 .menu-empty {
@@ -303,39 +200,35 @@ body {
     border-radius: 8px;
 }
 
-/* ---------- 窄屏：左侧菜单只留图标 ---------- */
+/* ---------- 窄屏：左侧菜单变窄，只列二级菜单的名字 ---------- */
 
 @media (max-width: 820px) {
     :root {
         --sidebar-width: 72px;
     }
 
-    .brand-name,
-    .menu-item span,
-    .menu-group-title,
-    .menu-arrow {
+    .brand-name {
         display: none;
     }
 
-    /* 栏目没有图标，窄屏时还是显示名字：字小一点、居中，放不下的用省略号 */
-    .menu-leaf {
-        padding: 8px 2px;
+    .sidebar .layui-nav-tree {
+        width: 100%;
+    }
+
+    /* 窄屏没地方放一级菜单的名字：一级不显示，二级全摆出来，字小一点、居中，不加深底色 */
+    .sidebar .layui-nav-tree .layui-nav-item > a {
+        display: none;
+    }
+
+    .sidebar .layui-nav-tree .layui-nav-child {
+        display: block !important;
+        background: none;
+    }
+
+    .sidebar .layui-nav-tree .layui-nav-child a {
+        padding: 0 2px;
         font-size: 12px;
         text-align: center;
-    }
-
-    /* 窄屏没地方放一级菜单的名字，二级菜单的图标全摆出来 */
-    .menu-group > .menu-children {
-        display: block;
-    }
-
-    .menu-group > .menu-children .menu-item {
-        padding-left: 0;
-    }
-
-    .menu-item {
-        justify-content: center;
-        padding: 11px 0;
     }
 
     .topbar {

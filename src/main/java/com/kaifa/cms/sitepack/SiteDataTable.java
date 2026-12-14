@@ -6,6 +6,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -97,15 +98,7 @@ public class SiteDataTable {
             columns.addAll(row.keySet());
         }
         List<String> names = List.copyOf(columns);
-        for (String name : names) {
-            if (!COLUMN_NAME.matcher(name).matches()) {
-                throw new BusinessException("数据表 " + validTable + " 里有一列的名字不合规则：" + name);
-            }
-        }
-        String placeholders = String.join(",", Collections.nCopies(names.size(), "?"));
-        String sql = "INSERT INTO `" + validTable + "` ("
-                + String.join(",", names.stream().map(name -> "`" + name + "`").toList())
-                + ") VALUES (" + placeholders + ")";
+        String sql = insertSql(validTable, names);
         try (Connection connection = dataSource.getConnection()) {
             connection.setAutoCommit(false);
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -131,6 +124,89 @@ public class SiteDataTable {
         } catch (SQLException e) {
             throw new BusinessException("写入数据表 " + validTable + " 失败：" + e.getMessage());
         }
+    }
+
+    /** 栏目数据表里属于某个栏目的有几条 */
+    public int countCategory(String table, int categoryId) {
+        try (Connection connection = dataSource.getConnection();
+                PreparedStatement statement = connection.prepareStatement(
+                        "SELECT COUNT(*) FROM `" + table(table) + "` WHERE category_id = ?")) {
+            statement.setInt(1, categoryId);
+            try (ResultSet result = statement.executeQuery()) {
+                result.next();
+                return result.getInt(1);
+            }
+        } catch (SQLException e) {
+            throw new BusinessException("读取数据表 " + table + " 失败：" + e.getMessage());
+        }
+    }
+
+    /** 一张表的行数 */
+    public int count(String table) {
+        try (Connection connection = dataSource.getConnection();
+                PreparedStatement statement = connection.prepareStatement("SELECT COUNT(*) FROM `" + table(table) + "`");
+                ResultSet result = statement.executeQuery()) {
+            result.next();
+            return result.getInt(1);
+        } catch (SQLException e) {
+            throw new BusinessException("读取数据表 " + table + " 失败：" + e.getMessage());
+        }
+    }
+
+    /** 删掉属于某个栏目的行（栏目数据表、标签关系、图片使用都有 category_id 这一列） */
+    public void deleteCategory(String table, int categoryId) {
+        try (Connection connection = dataSource.getConnection();
+                PreparedStatement statement = connection.prepareStatement(
+                        "DELETE FROM `" + table(table) + "` WHERE category_id = ?")) {
+            statement.setInt(1, categoryId);
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            throw new BusinessException("删除数据表 " + table + " 里的数据失败：" + e.getMessage());
+        }
+    }
+
+    /** 清空一张表 */
+    public void deleteAll(String table) {
+        try (Connection connection = dataSource.getConnection();
+                PreparedStatement statement = connection.prepareStatement("DELETE FROM `" + table(table) + "`")) {
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            throw new BusinessException("清空数据表 " + table + " 失败：" + e.getMessage());
+        }
+    }
+
+    /** 插一行，编号由数据库新给，返回新编号（row 里不能带 id） */
+    public long insertReturningId(String table, Map<String, String> row) {
+        String validTable = table(table);
+        List<String> names = List.copyOf(row.keySet());
+        String sql = insertSql(validTable, names);
+        try (Connection connection = dataSource.getConnection();
+                PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            for (int i = 0; i < names.size(); i++) {
+                statement.setObject(i + 1, row.get(names.get(i)));
+            }
+            statement.executeUpdate();
+            try (ResultSet keys = statement.getGeneratedKeys()) {
+                if (!keys.next()) {
+                    throw new BusinessException("写入数据表 " + validTable + " 后没拿到新编号");
+                }
+                return keys.getLong(1);
+            }
+        } catch (SQLException e) {
+            throw new BusinessException("写入数据表 " + validTable + " 失败：" + e.getMessage());
+        }
+    }
+
+    private String insertSql(String validTable, List<String> names) {
+        for (String name : names) {
+            if (!COLUMN_NAME.matcher(name).matches()) {
+                throw new BusinessException("数据表 " + validTable + " 里有一列的名字不合规则：" + name);
+            }
+        }
+        String placeholders = String.join(",", Collections.nCopies(names.size(), "?"));
+        return "INSERT INTO `" + validTable + "` ("
+                + String.join(",", names.stream().map(name -> "`" + name + "`").toList())
+                + ") VALUES (" + placeholders + ")";
     }
 
     /** 删掉一张表（导入前清掉站点原有的栏目数据表用），没有这张表就什么都不做 */

@@ -1,17 +1,14 @@
 <#import "/admin/layout.ftlh" as layout>
 <#assign baseUrl = rc.contextPath + "/admin/theme-file">
-<@layout.page title="模板图片" active="category"
-    crumbs=[{"name": "后台首页", "url": "/admin"}, {"name": "模板管理", "url": "/admin/template"}, {"name": "模板图片", "url": ""}]>
+<@layout.page title="样式文件" active="category"
+    crumbs=[{"name": "后台首页", "url": "/admin"}, {"name": "模板管理", "url": "/admin/template"}, {"name": "样式文件", "url": ""}]>
 <div class="toolbar">
     <a class="layui-btn layui-btn-primary" href="${rc.contextPath}/admin/template"><i class="layui-icon layui-icon-left"></i> 返回</a>
-</div>
-<div class="layui-card">
-    <div class="layui-card-body">
+    <#-- 和站点导入一样：点按钮直接弹出选文件的窗口，选完自动传上去 -->
     <form class="inline-form" method="post" action="${baseUrl}/upload" enctype="multipart/form-data">
-        <input class="layui-input" type="file" name="file" accept=".png,.jpg,.jpeg,.gif,.webp,.svg,.ico,.woff,.woff2,.ttf" required>
-        <button type="submit" class="layui-btn"><i class="layui-icon layui-icon-upload"></i> 上传</button>
+        <label class="layui-btn" for="themeUploadFile"><i class="layui-icon layui-icon-upload"></i> 上传</label>
+        <input class="visually-hidden" id="themeUploadFile" type="file" name="file" accept=".png,.jpg,.jpeg,.gif,.webp,.svg,.ico,.woff,.woff2,.ttf" onchange="this.form.submit();">
     </form>
-    </div>
 </div>
 <table lay-even class="layui-table">
     <thead>

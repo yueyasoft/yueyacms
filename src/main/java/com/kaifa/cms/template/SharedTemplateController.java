@@ -69,7 +69,12 @@ public class SharedTemplateController {
     public String form(@PathVariable String name, Model model, RedirectAttributes redirect) {
         int siteId = currentSite.getId();
         if (STYLE.equals(name)) {
-            return editPage.showStyle(model, place(name), sharedTemplates.prefix(siteId));
+            try {
+                return editPage.showStyle(model, place(name), sharedTemplates.prefix(siteId));
+            } catch (BusinessException e) {
+                redirect.addFlashAttribute("error", e.getMessage());
+                return REDIRECT_BACK;
+            }
         }
         String file = sharedTemplates.file(siteId, name);
         if (file == null) {
@@ -145,7 +150,7 @@ public class SharedTemplateController {
     }
 
     private String missing(RedirectAttributes redirect) {
-        redirect.addFlashAttribute("error", "这个公用模板不存在，可能已被删除");
+        redirect.addFlashAttribute("error", "这个公用模板的文件不存在");
         return REDIRECT_BACK;
     }
 }

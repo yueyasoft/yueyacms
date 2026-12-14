@@ -17,12 +17,18 @@
     <div class="cat-toolbar-buttons">
         <#-- 栏目包里有模板，有模板管理权限才能导入导出 -->
         <#if canEditTemplate>
-        <a class="layui-btn layui-btn-primary" href="${baseUrl}/package/import"><i class="layui-icon layui-icon-upload-circle"></i> 导入栏目</a>
+        <#-- 和站点导入一样：点按钮直接弹出选文件的窗口，选完自动传上去。这里在搜索表单里面，
+             不能再套表单，文件框用 form 属性挂到下面那个单独的上传表单上 -->
+        <label class="layui-btn layui-btn-primary" for="categoryImportFile"><i class="layui-icon layui-icon-upload-circle"></i> 导入栏目</label>
+        <input class="visually-hidden" id="categoryImportFile" type="file" name="file" accept=".zip" form="categoryImportForm" onchange="document.getElementById('categoryImportForm').submit();">
         <a class="layui-btn layui-btn-primary" href="${baseUrl}/package/export"><i class="layui-icon layui-icon-download-circle"></i> 导出栏目</a>
         </#if>
         <a class="layui-btn dialog-open" href="${baseUrl}/new" data-url="${baseUrl}/form?${listQuery}" data-title="新增栏目"><i class="layui-icon layui-icon-add-1"></i> 新建栏目</a>
     </div>
 </form>
+<#if canEditTemplate>
+<form id="categoryImportForm" method="post" action="${baseUrl}/package/import/upload" enctype="multipart/form-data"></form>
+</#if>
 <div class="cat-table-wrap">
     <table class="cat-table">
         <thead>

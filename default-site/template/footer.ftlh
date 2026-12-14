@@ -11,10 +11,13 @@
             </div>
             <div class="footer-col">
                 <h3>页面</h3>
-                <a href="${rc.contextPath}${urls.home()}">首页</a>
-                <#list nav as item>
-                <a href="${rc.contextPath}${urls.category(item.code)}">${item.name}</a>
-                </#list>
+                <#-- 导航里的栏目分两列排，栏目多了也不会拉成一长条 -->
+                <div class="footer-links">
+                    <a href="${rc.contextPath}${urls.home()}">首页</a>
+                    <#list nav as item>
+                    <a href="${rc.contextPath}${urls.category(item.code)}">${item.name}</a>
+                    </#list>
+                </div>
             </div>
             <div class="footer-col">
                 <h3>开源</h3>
@@ -23,7 +26,6 @@
                 <#else>
                 <span class="footer-line">GitHub 即将开放</span>
                 </#if>
-                <a href="${rc.contextPath}${urls.category("kaiyuan")}">开源说明</a>
                 <a href="${rc.contextPath}${urls.search()}">站内搜索</a>
             </div>
         </div>

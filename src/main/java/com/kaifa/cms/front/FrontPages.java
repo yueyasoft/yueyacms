@@ -71,9 +71,9 @@ public class FrontPages {
 
     /** 准备好一个站点每个页面都要用的东西 */
     public SiteView open(Site site) {
-        // 公共外框、页头导航、底部别的模板都要引用，样式和脚本页面里要用，先保证它们在
+        // 公共外框别的模板都要引用，不在了在这里就报错；前台脚本跟着程序走
         siteService.templateFile(site, SiteTemplateStore.LAYOUT);
-        siteAssets.ensure(site.getPrefix());
+        siteAssets.syncScripts(site.getPrefix());
         List<Category> nav = categoryService.navList(site.getId());
         List<Category> categories = categoryService.frontFlat(site.getId());
         Map<String, Object> shared = new HashMap<>();

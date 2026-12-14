@@ -185,10 +185,6 @@
     margin-bottom: 16px;
 }
 
-.tpl-create .layui-input {
-    width: 220px;
-}
-
 .tpl-unused {
     color: var(--shell-muted);
 }
@@ -383,6 +379,3 @@
     color: var(--shell-muted);
 }
 
-.pack-upload {
-    max-width: 560px;
-}

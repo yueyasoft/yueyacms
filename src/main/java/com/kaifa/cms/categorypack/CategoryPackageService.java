@@ -102,7 +102,7 @@ public class CategoryPackageService {
                 continue;
             }
             for (String slot : List.of(SiteTemplateStore.LIST, SiteTemplateStore.DETAIL)) {
-                // 顺便把以前建的栏目的老模板文件落实成新名字，文件不在了照默认模板补一份
+                // 栏目用的模板文件不在了，这里会报错，导不出来
                 String file = categoryService.templateFile(category, slot);
                 if (file != null) {
                     pack.getTemplates().put(file.substring(prefix.length() + 1), templateStore.read(file));
@@ -312,10 +312,7 @@ public class CategoryPackageService {
             if (file == null || file.isEmpty() || !templates.hasSlot(probe, slot)) {
                 continue;
             }
-            CategoryTemplate parsed = templateStore.parseCategoryTemplate(file);
-            boolean matches = parsed != null && parsed.kind().equals(templates.kindOf(probe, slot))
-                    && (!SiteTemplateStore.DETAIL.equals(slot) || parsed.typeCode().equals(templates.typeOf(probe)));
-            if (!matches) {
+            if (!templates.fits(probe, slot, file)) {
                 throw new BusinessException("包里的栏目「" + entry.getName() + "」用的模板 " + file + " 和栏目类型对不上");
             }
             if (!pack.getTemplates().containsKey(file) && !templateStore.exists(prefix + "/" + file)) {

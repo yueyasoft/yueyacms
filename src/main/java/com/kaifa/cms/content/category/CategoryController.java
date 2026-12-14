@@ -276,7 +276,7 @@ public class CategoryController {
                 model.addAttribute("chosenType", typeService.defaultCode());
             }
         } else {
-            // 修改栏目时只把类型显示出来，不能换；以前建的栏目可能认不出类型，那就不显示
+            // 修改栏目时只把类型显示出来，不能换
             Category saved = categoryService.find(currentSite.getId(), category.getId());
             String typeName = saved == null ? null : typeService.typeName(saved.getTypeCode());
             if (typeName != null) {
@@ -293,14 +293,12 @@ public class CategoryController {
 
     /**
      * 选模板的下拉框里的东西：全部列表模板、单页模板、内容模板（页面上按栏目类型挑出能用的）。
-     * 修改时先让栏目的模板都落实到文件上（以前建的栏目要把老文件改成新名字），下拉框才能选中它现在用的那个
+     * 修改时下拉框选中栏目现在记的那个
      */
     private void addTemplateOptions(Category category, Model model) {
         String prefix = sharedTemplates.prefix(currentSite.getId());
         Category saved = category.getId() == null ? null : categoryService.find(currentSite.getId(), category.getId());
         if (saved != null) {
-            categoryService.templateFile(saved, SiteTemplateStore.LIST);
-            categoryService.templateFile(saved, SiteTemplateStore.DETAIL);
             category.setTypeCode(saved.getTypeCode());
             if (category.getListTemplate() == null) {
                 category.setListTemplate(saved.getListTemplate());

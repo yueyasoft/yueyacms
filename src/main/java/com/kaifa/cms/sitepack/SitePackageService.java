@@ -39,9 +39,10 @@ import freemarker.template.Configuration;
  * 连同全部模板和样式，装成一个包。
  * 导入：整站替换。先把包读一遍、查一遍，包有问题直接拒绝，站点一点不动；
  * 包没问题就把站点原有的全部内容删掉（栏目和它们的数据表、标签、附件、友情链接、模板、样式、上传的文件、
- * 生成好的页面），再照清单把栏目一个一个建好（数据表、字段跟着建好），把内容、标签这些数据插进去，
- * 最后放模板、样式和上传的文件。站点本身（编号、域名、证书、发布接口密钥）不动。
- * 删掉以后导入中途出错的话，站点会清成空的，不会留下一半新一半旧的数据。
+ * 生成好的页面），先放模板、样式和上传的文件，再照清单把栏目一个一个建好（数据表、字段跟着建好，
+ * 模板用包里写的），把内容、标签这些数据插进去。站点本身（编号、域名、证书、发布接口密钥）不动。
+ * 包必须是全的：固定的公用模板、站点样式、每个栏目用的模板都得在包里，缺一样就拒绝，不拿程序自带的顶上。
+ * 删掉以后导入中途出错的话，站点会清成和刚新建时一样的空站点，不会留下一半新一半旧的数据。
  * 生成好的静态页面不在包里，导入后重新生成。
  */
 @Service
@@ -101,9 +102,11 @@ public class SitePackageService {
     public Path exportSite(int siteId, List<String> skipped) {
         Site site = requireSite(siteId);
         String prefix = site.getPrefix();
-        // 还没用到过的模板、样式文件这时可能还不存在，先让它们都在，导出的包才是全的
-        siteService.templateFile(site, SiteTemplateStore.LAYOUT);
-        siteAssets.ensure(prefix);
+        // 固定的公用模板、站点样式缺了哪个，这里就报错，导不出来
+        for (String kind : SiteTemplateStore.SITE_KINDS) {
+            siteService.templateFile(site, kind);
+        }
+        siteAssets.readStyle(prefix);
         SitePackage sitePackage = new SitePackage();
         sitePackage.getSite().setName(site.getName());
         sitePackage.getSite().setTitle(site.getTitle());
@@ -114,7 +117,7 @@ public class SitePackageService {
             if (typeService.typeName(category.getTypeCode()) == null) {
                 throw new BusinessException("栏目「" + category.getName() + "」认不出是什么类型，导不出来");
             }
-            // 先让栏目用的模板都落实到文件上（以前建的栏目这时把老文件改成新名字），清单里才记得上用的是哪个
+            // 栏目用的模板文件不在了，这里就报错，导不出来
             categoryService.templateFile(category, SiteTemplateStore.LIST);
             categoryService.templateFile(category, SiteTemplateStore.DETAIL);
             SitePackage.CategoryEntry entry = categoryEntries.entryOf(category);
@@ -166,6 +169,7 @@ public class SitePackageService {
         SitePackage sitePackage = packageZip.read(zipFile);
         checkCategories(sitePackage);
         checkTemplates(sitePackage);
+        checkComplete(sitePackage);
         clearSite(site);
         try {
             fill(site, sitePackage);
@@ -173,6 +177,9 @@ public class SitePackageService {
         } catch (RuntimeException e) {
             try {
                 clearSite(site);
+                // 清空以后和刚新建的站点一样：带一套默认的公用模板和样式
+                templateStore.createSiteFiles(site.getPrefix());
+                siteAssets.create(site.getPrefix());
             } catch (RuntimeException ignored) {
                 // 清理时出错也不能盖住原来的错误
             }
@@ -189,15 +196,12 @@ public class SitePackageService {
 
     /**
      * 程序自带的默认站点第一次安装：站点是空的，把包里的栏目、内容这些数据写进数据库（栏目的数据表照常由建栏目时建），
-     * 模板、样式、上传的文件放回站点的文件夹，和整站导入用的是同一套步骤。
-     * 以前导出的默认站点只有数据、没有模板，那时模板是跟着程序文件夹拷过去的，这种就照旧从站点的模板文件夹里读
+     * 模板、样式、上传的文件放回站点的文件夹，和整站导入用的是同一套步骤，包不全同样拒绝
      */
     public void install(Site site, SitePackage sitePackage) {
-        if (sitePackage.getTemplates().isEmpty()) {
-            readTemplates(site.getPrefix(), sitePackage);
-        }
         checkCategories(sitePackage);
         checkTemplates(sitePackage);
+        checkComplete(sitePackage);
         try {
             fill(site, sitePackage);
         } finally {
@@ -205,13 +209,12 @@ public class SitePackageService {
         }
     }
 
-    /** 包里的数据写进空站点：建栏目、写内容和零散的表、放文件、绑模板、站点设置 */
+    /** 包里的数据写进空站点：先放文件（建栏目时要用包里的模板），再建栏目、写内容和零散的表、站点设置 */
     private void fill(Site site, SitePackage sitePackage) {
+        importFiles(site, sitePackage);
         Map<Integer, Category> categories = createCategories(site.getId(), sitePackage);
         importContents(sitePackage, categories);
         importData(sitePackage, site.getPrefix(), categories);
-        importFiles(site, sitePackage);
-        bindTemplates(site, sitePackage, categories);
         applySiteSettings(site, sitePackage.getSite());
     }
 
@@ -243,7 +246,7 @@ public class SitePackageService {
 
     /**
      * 删掉站点原有的全部内容：栏目连同数据表、字段、模板，站点自己的几张表（标签、附件登记这些）清空，
-     * 模板文件夹、静态文件夹（样式、上传的文件、生成好的页面）删掉，再把站点要用的公用模板和脚本补回来。
+     * 模板文件夹、静态文件夹（样式、上传的文件、生成好的页面）删掉。
      */
     private void clearSite(Site site) {
         int siteId = site.getId();
@@ -260,13 +263,48 @@ public class SitePackageService {
         schema.createSiteTables(prefix);
         templateStore.deleteSite(prefix);
         staticStore.deleteSite(prefix);
-        templateStore.ensureSiteFiles(prefix);
-        siteAssets.ensure(prefix);
     }
 
-    /** 动手之前先把清单查一遍：类型都要认识，英文代号和编号不能重复，内容文件都要对得上栏目 */
+    /**
+     * 包必须是全的，缺一样就拒绝，站点原有的内容还在：固定的公用模板、站点样式都得在包里；
+     * 每个栏目都得写明用哪个模板，种类、类型要对得上，文件得在包里
+     */
+    private void checkComplete(SitePackage sitePackage) {
+        for (String file : templateStore.siteFileNames()) {
+            if (!sitePackage.getTemplates().containsKey(file)) {
+                throw new BusinessException("包里缺少公用模板 " + file);
+            }
+        }
+        if (!sitePackage.getThemeFiles().containsKey(siteAssets.styleFile())) {
+            throw new BusinessException("包里缺少站点样式 " + siteAssets.styleFile());
+        }
+        for (SitePackage.CategoryEntry entry : sitePackage.getCategories()) {
+            Category probe = new Category();
+            probe.setName(entry.getName());
+            probe.setTypeCode(entry.getTypeCode());
+            for (String slot : List.of(SiteTemplateStore.LIST, SiteTemplateStore.DETAIL)) {
+                if (!templates.hasSlot(probe, slot)) {
+                    continue;
+                }
+                String label = "包里的栏目「" + entry.getName() + "」";
+                String file = SiteTemplateStore.LIST.equals(slot) ? entry.getListTemplate()
+                        : entry.getDetailTemplate();
+                if (file == null || file.isEmpty()) {
+                    throw new BusinessException(label + "没有写用哪个"
+                            + (SiteTemplateStore.LIST.equals(slot) ? "列表模板（单页栏目是单页模板）" : "内容模板"));
+                }
+                if (!templates.fits(probe, slot, file)) {
+                    throw new BusinessException(label + "用的模板 " + file + " 和栏目类型对不上");
+                }
+                if (!sitePackage.getTemplates().containsKey(file)) {
+                    throw new BusinessException(label + "用的模板 " + file + " 包里没有");
+                }
+            }
+        }
+    }
+
     /** 包里的模板写法都得没错，有错的话一个都不导，站点原有的内容还在 */
-    private void checkTemplates(SitePackage sitePackage) {
+    void checkTemplates(SitePackage sitePackage) {
         for (Map.Entry<String, String> template : sitePackage.getTemplates().entrySet()) {
             try {
                 templateService.check(template.getValue());
@@ -276,7 +314,8 @@ public class SitePackageService {
         }
     }
 
-    private void checkCategories(SitePackage sitePackage) {
+    /** 动手之前先把清单查一遍：类型都要认识，英文代号和编号不能重复，内容文件都要对得上栏目 */
+    void checkCategories(SitePackage sitePackage) {
         Set<String> codes = new HashSet<>();
         Set<Integer> ids = new HashSet<>();
         for (SitePackage.CategoryEntry entry : sitePackage.getCategories()) {
@@ -309,7 +348,7 @@ public class SitePackageService {
         }
     }
 
-    /** 照清单建栏目，先建大栏目再建下级栏目，返回"包里的栏目编号 → 新建好的栏目" */
+    /** 照清单建栏目，先建大栏目再建下级栏目，模板用包里写的（文件已经放好），返回"包里的栏目编号 → 新建好的栏目" */
     private Map<Integer, Category> createCategories(int siteId, SitePackage sitePackage) {
         Map<Integer, Category> categories = new HashMap<>();
         Map<String, Category> byCode = new HashMap<>();
@@ -319,9 +358,6 @@ public class SitePackageService {
                     continue;
                 }
                 Category category = categoryEntries.categoryOf(siteId, entry);
-                // 先按默认的建，模板文件放好以后再照包里的绑上（见 bindTemplates）
-                category.setListTemplate(null);
-                category.setDetailTemplate(null);
                 if (children) {
                     category.setParentId(byCode.get(entry.getParentCode()).getId());
                 }
@@ -375,7 +411,7 @@ public class SitePackageService {
         return rows;
     }
 
-    /** 放进模板、样式和上传的文件，缺的公用模板照程序自带的补上 */
+    /** 放进包里的模板、样式和上传的文件；前台脚本是程序的一部分，用程序自带的 */
     private void importFiles(Site site, SitePackage sitePackage) {
         String prefix = site.getPrefix();
         for (Map.Entry<String, String> template : sitePackage.getTemplates().entrySet()) {
@@ -387,31 +423,7 @@ public class SitePackageService {
         for (Map.Entry<String, byte[]> file : sitePackage.getUploadFiles().entrySet()) {
             staticStore.write(prefix, file.getKey(), file.getValue());
         }
-        templateStore.ensureSiteFiles(prefix);
-        siteAssets.ensure(prefix);
-    }
-
-    /**
-     * 栏目记成包里说的模板。建栏目时先给每个栏目单独建了一套默认模板，包里的栏目用的是别的模板时，
-     * 那套默认的就没人用了、包里也没有，删掉，不留在模板管理里
-     */
-    private void bindTemplates(Site site, SitePackage sitePackage, Map<Integer, Category> categories) {
-        String prefix = site.getPrefix();
-        Set<String> madeOnCreate = new HashSet<>();
-        for (Category category : categories.values()) {
-            madeOnCreate.add(category.getListTemplate());
-            madeOnCreate.add(category.getDetailTemplate());
-        }
-        for (SitePackage.CategoryEntry entry : sitePackage.getCategories()) {
-            templates.bindImported(categories.get(entry.getId()), prefix, entry.getListTemplate(),
-                    entry.getDetailTemplate());
-        }
-        for (String file : madeOnCreate) {
-            if (file != null && !sitePackage.getTemplates().containsKey(file)
-                    && templates.usedBy(site.getId(), file).isEmpty()) {
-                templates.delete(site.getId(), prefix, file);
-            }
-        }
+        siteAssets.syncScripts(prefix);
     }
 
     /** 站点设置跟着包搬过来。域名还用目标站点自己的，不搬 */
@@ -444,7 +456,7 @@ public class SitePackageService {
 
 
 
-    private Site requireSite(int siteId) {
+    Site requireSite(int siteId) {
         Site site = siteService.find(siteId);
         if (site == null || site.getDomain() == null) {
             throw new BusinessException("站点不存在，或者还没有填域名");

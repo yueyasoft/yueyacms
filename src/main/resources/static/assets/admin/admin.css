@@ -86,32 +86,6 @@ a {
     background: var(--color-sidebar);
 }
 
-.menu-group {
-    margin-bottom: 8px;
-}
-
-.menu-group-title {
-    padding: 10px 20px 6px;
-    font-size: 12px;
-    color: #9ca3af;
-}
-
-.menu-item {
-    display: block;
-    padding: 9px 20px 9px 32px;
-    color: #d1d5db;
-}
-
-.menu-item:hover {
-    color: #fff;
-    background: #1f2937;
-}
-
-.menu-item.active {
-    color: #fff;
-    background: var(--color-primary);
-}
-
 .menu-empty {
     padding: 20px;
     color: #9ca3af;
@@ -302,6 +276,18 @@ a {
 .pager a:hover {
     color: var(--shell-blue);
     border-color: var(--shell-blue);
+}
+
+/* 带页码的翻页条（admin/pager.ftlh）："共几条"在最左边、不带框；不能点的"上一页""下一页"是灰的 */
+.pager .pager-total {
+    margin-right: auto;
+    padding: 0;
+    background: none;
+    border: 0;
+}
+
+.pager .disabled {
+    color: #c3c8d0;
 }
 
 .pager .current {
@@ -685,20 +671,168 @@ a {
     text-align: center;
 }
 
-/* 生成静态页面：进度和结果 */
-.generate-status-title {
-    font-weight: bold;
+/* ---------- 卡片式列表（内容列表、全站内容）：照 layuiAdmin 的列表页，
+   状态页签、搜索条、批量操作、表格、翻页都装在一张白色卡片里，各行左右留一样的边 ---------- */
+
+.list-card .layui-tab {
+    margin: 0;
 }
 
-/* 进度条用 Layui 的（layui-progress），这里只留上下间距 */
+/* 状态页签：整个页签都是链接，后面跟着条数 */
+.list-tabs .layui-tab-title {
+    padding: 0 8px;
+    border-bottom-color: #eef0f5;
+}
+
+.list-tabs .layui-tab-title li {
+    padding: 0;
+}
+
+.list-tabs .layui-tab-title li a {
+    display: block;
+    padding: 0 14px;
+    color: inherit;
+}
+
+.list-tab-count {
+    margin-left: 4px;
+    font-weight: normal;
+    color: #a0a8b5;
+}
+
+/* 最上面那一行：左边状态页签，右边搜索框和按钮，下面一条细线 */
+.list-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-right: 20px;
+    border-bottom: 1px solid #eef0f5;
+}
+
+.list-head .list-tabs {
+    flex: 1;
+    min-width: 0;
+}
+
+/* 细线画在整行下面，页签自己那条不要 */
+.list-head .list-tabs .layui-tab-title {
+    border-bottom: 0;
+}
+
+.list-head-right {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+}
+
+.list-search {
+    margin: 0;
+}
+
+.list-search .layui-input-wrap {
+    width: 220px;
+}
+
+/* 搜索框右边的放大镜是提交按钮。Layui 默认不让点输入框里的图标，这里放开 */
+.list-search .list-search-button {
+    color: #8a94a6;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.list-search .list-search-button:hover {
+    color: var(--shell-blue);
+}
+
+.list-card .batch-bar {
+    margin: 0;
+    padding: 10px 20px;
+}
+
+.batch-count {
+    margin-right: 4px;
+    font-size: 13px;
+}
+
+/* 表格只留横线，左右顶到卡片的边 */
+.list-card .layui-table {
+    margin: 0;
+}
+
+.list-card .layui-table th:first-child,
+.list-card .layui-table td:first-child {
+    padding-left: 20px;
+}
+
+.list-card .pager {
+    margin: 0;
+    padding: 12px 20px;
+}
+
+/* 标题后面的记号：置顶、头条、推荐 */
+.title-flag {
+    margin-left: 6px;
+}
+
+/* 表格每一行的操作：文字链接的样子，包在表单里的按钮也一样 */
+.row-link {
+    margin-right: 12px;
+    padding: 0;
+    font: inherit;
+    color: var(--shell-blue);
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.row-link:hover {
+    text-decoration: underline;
+}
+
+.row-link-danger {
+    color: #ef4444;
+}
+
+/* ---------- 生成静态页面：排在一张卡片里（见 generate/index.ftlh） ---------- */
+
+/* 第一行：生成首页、生成栏目……几个按钮 */
+.generate-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 20px;
+    border-bottom: 1px solid #eef0f5;
+}
+
+.generate-actions form {
+    margin: 0;
+}
+
+/* 进度和结果：平时只是一行字 */
+.generate-status {
+    padding: 12px 20px;
+    font-size: 13px;
+    color: var(--color-muted);
+    border-bottom: 1px solid #eef0f5;
+}
+
+.generate-status[hidden],
+.generate-bar[hidden] {
+    display: none;
+}
+
+/* 进度条用 Layui 的（layui-progress），这里只留上面的间距 */
 .generate-bar {
-    margin: 12px 0;
+    margin-top: 10px;
 }
 
 .generate-errors {
     margin: 8px 0 0;
     padding-left: 20px;
-    font-size: 13px;
     color: #991b1b;
 }
 
@@ -709,19 +843,6 @@ a {
 
 .generate-errors:empty {
     display: none;
-}
-
-/* 生成首页、生成栏目……几个按钮排成一行，说明在下一行 */
-.generate-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 12px;
-}
-
-.generate-actions + .layui-table {
-    margin-top: 12px;
 }
 
 /* ---------- 写内容页：照 WordPress 左右两栏（见 content/form.ftlh） ---------- */

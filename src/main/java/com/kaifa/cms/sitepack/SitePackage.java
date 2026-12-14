@@ -137,7 +137,7 @@ public class SitePackage {
         private int sort;
         private boolean visible = true;
         private int pageSize;
-        /** 栏目用的列表模板（单页栏目是单页模板）和内容模板的文件名。以前导出的包里没有，那时模板按栏目英文代号起名 */
+        /** 栏目用的列表模板（单页栏目是单页模板）和内容模板的文件名。单页栏目没有内容模板；别的都必须写，文件得在包里 */
         private String listTemplate;
         private String detailTemplate;
 

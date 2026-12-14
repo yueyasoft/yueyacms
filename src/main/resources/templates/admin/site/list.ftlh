@@ -51,7 +51,7 @@
             <td class="table-actions">
                 <#if item.domain??>
                 <a class="layui-btn layui-btn-xs layui-btn-primary" href="${baseUrl}/${item.id}/package/export">导出</a>
-                <form class="inline-form" method="post" action="${baseUrl}/${item.id}/package/import" enctype="multipart/form-data" data-confirm="确定导入吗？" data-cancel-reset>
+                <form class="inline-form" method="post" action="${baseUrl}/${item.id}/package/import" enctype="multipart/form-data">
                     <label class="layui-btn layui-btn-xs layui-btn-primary" for="importFile${item.id}">导入</label>
                     <input class="visually-hidden" id="importFile${item.id}" type="file" name="file" accept=".zip" required onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit();">
                 </form>

@@ -39,7 +39,7 @@ public class CategoryTypeService {
         return BuiltInCategoryTypes.DEFAULT_CODE;
     }
 
-    /** 类型的名字。栏目没有记类型（老栏目）或者类型已经不在程序里了，返回 null */
+    /** 类型的名字。程序里没有这个类型返回 null，用的地方拿它判断类型认不认识 */
     public String typeName(String code) {
         CategoryTypeDefinition definition = code == null ? null : builtInTypes.find(code);
         return definition == null ? null : definition.getName();

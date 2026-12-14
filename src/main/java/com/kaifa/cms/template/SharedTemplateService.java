@@ -41,13 +41,10 @@ public class SharedTemplateService {
         return SiteTemplateStore.SITE_KINDS.contains(name);
     }
 
-    /** 公用模板的文件。固定的还没有时先从默认模板复制一份；自己建的不存在时返回 null */
+    /** 公用模板的文件，固定的和自己建的都一样：文件不存在返回 null */
     public String file(int siteId, String name) {
         Site site = site(siteId);
-        if (isFixed(name)) {
-            return siteService.templateFile(site, name);
-        }
-        if (name == null || !CUSTOM_NAME.matcher(name).matches()) {
+        if (!isFixed(name) && (name == null || !CUSTOM_NAME.matcher(name).matches())) {
             return null;
         }
         String file = store.siteFile(site.getPrefix(), name);

@@ -63,6 +63,26 @@ public class ContentService {
         this.tagService = tagService;
     }
 
+    /** 后台用：这个栏目的内容列表里（大栏目连下级栏目）各种状态的内容各有多少条，"状态 → 条数" */
+    public Map<Integer, Long> statusCounts(Category category) {
+        return statusCounts(shownOf(category));
+    }
+
+    /** 后台用：这几个栏目里各种状态的内容各有多少条，"状态 → 条数"。共用一张表的栏目一次数完 */
+    public Map<Integer, Long> statusCounts(List<Category> categories) {
+        Map<String, List<Integer>> idsByTable = new LinkedHashMap<>();
+        for (Category category : categories) {
+            idsByTable.computeIfAbsent(category.getTableName(), key -> new ArrayList<>()).add(category.getId());
+        }
+        Map<Integer, Long> counts = new HashMap<>();
+        for (Map.Entry<String, List<Integer>> entry : idsByTable.entrySet()) {
+            for (StatusCount row : contentMapper.countEachStatus(entry.getKey(), entry.getValue())) {
+                counts.merge(row.getStatus(), row.getTotal(), Long::sum);
+            }
+        }
+        return counts;
+    }
+
     /** 后台用：栏目的内容列表里符合条件的内容中的一页，页码超出范围时自动收到有效范围内 */
     public PageResult<Content> page(Category category, ContentFilter filter, int page) {
         List<Integer> ids = categoryIds(category);

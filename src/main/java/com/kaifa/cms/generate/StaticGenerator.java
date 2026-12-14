@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.kaifa.cms.common.BusinessException;
 import com.kaifa.cms.content.category.Category;
 import com.kaifa.cms.content.category.CategoryService;
 import com.kaifa.cms.content.item.Content;
@@ -393,7 +394,7 @@ public class StaticGenerator {
 
     /** 模板的错把原因告诉后台的人；别的错（多半是程序或硬盘的问题）另外记进程序的运行记录 */
     private void fail(GenerateReport report, String url, RuntimeException e) {
-        if (e instanceof PageRenderException) {
+        if (e instanceof PageRenderException || e instanceof BusinessException) {
             report.failed(url, e.getMessage());
             return;
         }

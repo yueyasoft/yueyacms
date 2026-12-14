@@ -1,0 +1,95 @@
+/* ==========================================================================
+   "下载"页专用的样式：顶部的下载区、版本信息小格子、安装三步。
+   ========================================================================== */
+
+/* ---------- 顶部下载区：左边下载按钮和版本信息，右边软件截图 ---------- */
+
+.download-hero {
+    padding: 64px 0 72px;
+    background:
+        radial-gradient(720px 420px at 90% 0%, rgba(47, 125, 246, 0.16), transparent 70%),
+        linear-gradient(180deg, var(--blue-100) 0%, #FFFFFF 82%);
+}
+
+.download-hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 56px;
+    align-items: center;
+}
+
+.download-hero h1 {
+    font-size: clamp(32px, 4.2vw, 46px);
+}
+
+.download-lead {
+    margin-top: 14px;
+    font-size: 18px;
+}
+
+/* 版本号、更新日期、文件大小、适用系统：四个小格子 */
+.download-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 28px 0;
+}
+
+.download-meta div {
+    padding: 13px 16px;
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+
+.download-meta dt {
+    font-size: 13px;
+    color: var(--ink-500);
+}
+
+.download-meta dd {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink-900);
+}
+
+/* 下载按钮下面的两行小字：显卡加速、更新记录链接 */
+.download-note {
+    margin-top: 14px;
+    font-size: 14px;
+    color: var(--ink-500);
+}
+
+.download-note + .download-note {
+    margin-top: 6px;
+}
+
+/* ---------- 安装三步 ---------- */
+
+.step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 14px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #FFFFFF;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* ---------- 平板和手机 ---------- */
+
+@media (max-width: 960px) {
+    .download-hero {
+        padding: 44px 0 48px;
+    }
+
+    .download-hero-inner {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 40px;
+    }
+}

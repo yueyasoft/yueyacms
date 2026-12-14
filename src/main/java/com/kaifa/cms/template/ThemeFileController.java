@@ -15,7 +15,8 @@ import com.kaifa.cms.system.log.OperateLogService;
 import com.kaifa.cms.system.site.CurrentSite;
 
 /**
- * 后台"模板图片"页面：看、上传、删除当前站点模板要用的图片和字体（logo、横幅、图标……）。
+ * 后台"样式文件"页面：列出当前站点样式文件夹里的全部文件（样式、脚本、图片、字体），
+ * 上传、删除模板要用的图片和字体（logo、横幅、图标……）。
  * 入口在「模板管理」页面下面的"公用模板"那一块，和改模板要的权限一样。
  */
 @Controller
@@ -51,7 +52,7 @@ public class ThemeFileController {
     public String upload(@RequestParam(required = false) MultipartFile file, RedirectAttributes redirect) {
         try {
             String url = themeFiles.upload(prefix(), file);
-            operateLog.record(MENU, "上传模板图片", url);
+            operateLog.record(MENU, "上传样式文件", url);
             redirect.addFlashAttribute("message", "传好了，模板里这样引用它：${rc.contextPath}" + url);
         } catch (BusinessException e) {
             redirect.addFlashAttribute("error", e.getMessage());
@@ -63,7 +64,7 @@ public class ThemeFileController {
     public String delete(@RequestParam(defaultValue = "") String name, RedirectAttributes redirect) {
         try {
             themeFiles.delete(prefix(), name);
-            operateLog.record(MENU, "删除模板图片", name);
+            operateLog.record(MENU, "删除样式文件", name);
             redirect.addFlashAttribute("message", "已删除 " + name);
         } catch (BusinessException e) {
             redirect.addFlashAttribute("error", e.getMessage());

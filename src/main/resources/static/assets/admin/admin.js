@@ -5,7 +5,9 @@
  *    话里的 {count} 换成这个表单里勾了几条（勾选框的名字是 ids，也算上用 form 属性归到这个表单的）。
  *    表单上再写 data-cancel-reset，点了取消就把表单清空（比如选了文件就提交的导入）。
  * 3. 必须先勾选：表单上写 data-need-checked，一条都没勾就提醒，不提交。
- * 4. 提交前先填一个值：表单上写 data-prompt="问的话" 和 data-prompt-field="填到哪个输入框的名字"。
+ * 4. 提交前先填一个值：表单上写 data-prompt="弹层标题" 和 data-prompt-field="填到哪个输入框的名字"，
+ *    再写 data-prompt-value="原来的值" 的话弹层里先填着它（改名用）。
+ *    要填好几项的：按钮上写 data-dialog，在弹层里显示一个表单（见下面 data-dialog 那一段）。
  * 5. 界面组件：带 layui-form 的地方由 Layui 画下拉框、勾选框、单选框、开关；layui-collapse 是折叠面板；
  *    带 data-datetime 的输入框点了弹出日期时间选择器（填出来是 2026-01-31 08:30）；
  *    浏览器自带的选文件框（type="file" 带 layui-input）换成"选择文件"按钮，旁边显示选中的文件名。
@@ -25,6 +27,31 @@ layui.use(['layer', 'form', 'element', 'laydate', 'dropdown', 'util'], function 
     layui.element.render('collapse');
     layui.element.render('breadcrumb');
     layui.util.fixbar();
+
+    /* 点按钮后在弹层里填：按钮上写 data-dialog="页面上某个 <template> 的 id"、data-dialog-title="弹层标题"，
+       template 里放一个表单。点"确定"提交这个表单，必填的没填由浏览器提醒 */
+    document.querySelectorAll('[data-dialog]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            layer.open({
+                type: 1,
+                title: button.getAttribute('data-dialog-title'),
+                area: '420px',
+                content: document.getElementById(button.getAttribute('data-dialog')).innerHTML,
+                btn: ['确定', '取消'],
+                success: function (layero) {
+                    // 弹层里的下拉框展开时要能伸到弹层外面
+                    layero.find('.layui-layer-content').css('overflow', 'visible');
+                    form.render();
+                },
+                yes: function (index, layero) {
+                    var dialogForm = layero[0].querySelector('form');
+                    if (dialogForm.reportValidity()) {
+                        dialogForm.submit();
+                    }
+                }
+            });
+        });
+    });
 
     document.querySelectorAll('[data-tips]').forEach(function (element) {
         var tipIndex = null;
@@ -88,12 +115,18 @@ layui.use(['layer', 'form', 'element', 'laydate', 'dropdown', 'util'], function 
         return Array.prototype.slice.call(document.querySelectorAll('input[type="checkbox"][name="ids"]'));
     }
 
-    /* 勾选框由 Layui 画，改了勾选状态要让它重画一下 */
+    /* 勾选框由 Layui 画，改了勾选状态要让它重画一下。
+       勾了几条变了以后在页面上发一个 cms:checked-change 事件，要跟着变的地方自己听（比如内容列表的批量按钮） */
+    function checkedChanged() {
+        document.dispatchEvent(new CustomEvent('cms:checked-change'));
+    }
+
     form.on('checkbox(checkAll)', function (data) {
         rowBoxes().forEach(function (box) {
             box.checked = data.elem.checked;
         });
         form.render('checkbox');
+        checkedChanged();
     });
 
     form.on('checkbox(checkRow)', function () {
@@ -105,6 +138,7 @@ layui.use(['layer', 'form', 'element', 'laydate', 'dropdown', 'util'], function 
             });
             form.render('checkbox');
         }
+        checkedChanged();
     });
 
     document.querySelectorAll('[data-flash]').forEach(function (box) {
@@ -168,7 +202,8 @@ layui.use(['layer', 'form', 'element', 'laydate', 'dropdown', 'util'], function 
         event.preventDefault();
 
         if (promptTitle) {
-            layer.prompt({ title: promptTitle, formType: 0 }, function (value, index) {
+            var promptValue = form.getAttribute('data-prompt-value') || '';
+            layer.prompt({ title: promptTitle, formType: 0, value: promptValue }, function (value, index) {
                 if (!value.trim()) {
                     layer.msg('请填写', { icon: 0 });
                     return;

@@ -1,5 +1,6 @@
 /*
- * "生成静态"页面上的进度显示：每隔一秒去问一次进度，把任务名称、进度条、已生成多少个文件、出错的页面显示出来；
+ * "生成静态"页面上的进度显示：每隔一秒去问一次进度。
+ * 正在生成时显示一行字和进度条；做完以后进度条收起来，只剩一行结果；有出错的页面才把清单列出来。
  * 任务做完以后就不再问了。
  */
 (function () {
@@ -7,11 +8,10 @@
     if (!box) {
         return;
     }
-    var title = box.querySelector('[data-role=title]');
-    /* 进度条用 Layui 的样子（layui-progress），宽度和百分比由这里直接写上 */
-    var bar = box.querySelector('[data-role=bar]');
-    var percentText = box.querySelector('[data-role=percent]');
     var text = box.querySelector('[data-role=text]');
+    /* 进度条用 Layui 的样子（layui-progress），宽度由这里直接写上 */
+    var progress = box.querySelector('[data-role=progress]');
+    var bar = box.querySelector('[data-role=bar]');
     var errors = box.querySelector('[data-role=errors]');
     var INTERVAL = 1000;
 
@@ -21,21 +21,22 @@
             return;
         }
         box.hidden = false;
-        title.textContent = status.name + (status.running ? '，正在生成……' : '，已完成');
-        var percent = status.total > 0 ? Math.min(100, Math.round(status.pages * 100 / status.total)) : 0;
-        var shown = (status.running ? percent : 100) + '%';
-        bar.style.width = shown;
-        percentText.textContent = shown;
-        var line = '已生成 ' + status.pages + ' 个文件';
+        progress.hidden = !status.running;
+        var line;
         if (status.running) {
-            line += '，一共约 ' + status.total + ' 个';
+            var percent = status.total > 0 ? Math.min(100, Math.round(status.pages * 100 / status.total)) : 0;
+            bar.style.width = percent + '%';
+            line = status.name + '，正在生成 ' + percent + '%，已生成 ' + status.pages + ' 个文件，一共约 '
+                + status.total + ' 个';
             if (status.stage) {
                 line += '，正在做：' + status.stage;
             }
+        } else {
+            line = status.name + '，已完成，已生成 ' + status.pages + ' 个文件';
         }
         line += '，用时 ' + status.seconds + ' 秒';
         if (status.errorCount > 0) {
-            line += '。有 ' + status.errorCount + ' 个没有生成出来，网站上还是原来的样子，原因见下面';
+            line += '。有 ' + status.errorCount + ' 个没有生成出来：';
         }
         text.textContent = line;
         errors.innerHTML = '';

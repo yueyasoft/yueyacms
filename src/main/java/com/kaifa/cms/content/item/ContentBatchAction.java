@@ -96,7 +96,7 @@ public enum ContentBatchAction {
 
         @Override
         public String getConfirmText() {
-            return "确定把勾选的 {count} 条内容放进回收站吗？在状态里选「在回收站」可以找回来";
+            return "确定把勾选的 {count} 条内容放进回收站吗？";
         }
     },
     RESTORE("restore", "恢复") {

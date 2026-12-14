@@ -10,8 +10,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.kaifa.cms.common.StringUtils;
 
 /**
- * 后台内容列表上的搜索和筛选条件：标题或副标题里的字、状态、记号（置顶、推荐、头条）。
- * 三项都可以不填，不填的那一项不参与筛选。页面提交的参数名就是这里的三个属性名。
+ * 后台内容列表上的搜索和筛选条件：标题或副标题里的字、状态。
+ * 两项都可以不填，不填的那一项不参与筛选。页面提交的参数名就是这里的两个属性名。
  */
 public class ContentFilter {
 
@@ -19,8 +19,6 @@ public class ContentFilter {
     private String keyword;
     /** 状态（Content 里的三个状态数字），没选是 null */
     private Integer status;
-    /** 记号的代号（见 ContentMark），没选是 null */
-    private String mark;
 
     public String getKeyword() {
         return keyword;
@@ -42,15 +40,6 @@ public class ContentFilter {
         this.status = known ? status : null;
     }
 
-    public String getMark() {
-        return mark;
-    }
-
-    /** 不认识的代号当作没选 */
-    public void setMark(String mark) {
-        this.mark = ContentMark.of(mark) == null ? null : mark;
-    }
-
     /** 现在看的是不是回收站 */
     public boolean isRecycleBin() {
         return status != null && status == Content.STATUS_DELETED;
@@ -58,7 +47,7 @@ public class ContentFilter {
 
     /** 一项条件都没有 */
     public boolean isEmpty() {
-        return keyword == null && status == null && mark == null;
+        return keyword == null && status == null;
     }
 
     /**
@@ -67,12 +56,6 @@ public class ContentFilter {
      */
     public String getKeywordPattern() {
         return StringUtils.likePattern(keyword);
-    }
-
-    /** 查数据库用：选中的记号在数据表里对应的字段，没选返回 null */
-    public String getMarkColumn() {
-        ContentMark selected = ContentMark.of(mark);
-        return selected == null ? null : selected.getColumn();
     }
 
     /** 拼在网址问号后面的写法，比如 keyword=abc&status=1；一项条件都没有时是空的。翻页时用它把条件带到下一页 */
@@ -84,10 +67,12 @@ public class ContentFilter {
         if (status != null) {
             parts.add("status=" + status);
         }
-        if (mark != null) {
-            parts.add("mark=" + mark);
-        }
         return String.join("&", parts);
+    }
+
+    /** 和 getQuery 一样，只是不带状态。状态页签的网址用它：搜索词留着，状态换成点的那个 */
+    public String getQueryWithoutStatus() {
+        return keyword == null ? "" : "keyword=" + URLEncoder.encode(keyword, StandardCharsets.UTF_8);
     }
 
     /** 做完操作跳回列表时，把条件带回去 */
@@ -97,9 +82,6 @@ public class ContentFilter {
         }
         if (status != null) {
             redirect.addAttribute("status", status);
-        }
-        if (mark != null) {
-            redirect.addAttribute("mark", mark);
         }
     }
 }

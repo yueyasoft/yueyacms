@@ -39,19 +39,24 @@ public interface ContentMapper {
     /** 前台只看已发布的内容，这是它们共用的条件 */
     String PUBLISHED = " WHERE" + IN_CATEGORIES + " AND status = " + Content.STATUS_PUBLISHED;
 
-    /** 后台列表的搜索和筛选条件：标题或副标题里的字、状态、记号，哪项没填就不管哪项 */
+    /** 后台列表的搜索和筛选条件：标题或副标题里的字、状态，哪项没填就不管哪项 */
     String FILTER = "<where>" + IN_CATEGORIES
             + "<if test='filter.keywordPattern != null'> AND (title LIKE #{filter.keywordPattern}"
             + " OR short_title LIKE #{filter.keywordPattern})</if>"
             + "<if test='filter.status != null'> AND status = #{filter.status}</if>"
             + "<if test='filter.status == null'> AND status != " + Content.STATUS_DELETED + "</if>"
-            + "<if test='filter.markColumn != null'> AND `${filter.markColumn}` = 1</if>"
             + "</where>";
 
     /** 后台列表用：符合条件的内容一共多少条 */
     @Select("<script>SELECT COUNT(*) FROM `${table}`" + FILTER + "</script>")
     long count(@Param("table") String table, @Param("categoryIds") Collection<Integer> categoryIds,
             @Param("filter") ContentFilter filter);
+
+    /** 后台列表上面的状态页签用：这几个栏目的内容按状态各有多少条，没有内容的状态不在结果里 */
+    @Select("<script>SELECT status, COUNT(*) AS total FROM `${table}` WHERE" + IN_CATEGORIES
+            + " GROUP BY status</script>")
+    List<StatusCount> countEachStatus(@Param("table") String table,
+            @Param("categoryIds") Collection<Integer> categoryIds);
 
     /** 表里全部内容的数量（包括回收站） */
     @Select("SELECT COUNT(*) FROM `${table}`")

@@ -42,7 +42,7 @@
     </form>
     </div>
 </div>
-<#-- 左侧菜单展开、收起的记录（见 sidebar.js，名字都以 cms.menu. 开头）在这里清掉：每次登录进来菜单全部收着 -->
+<#-- 左侧菜单哪个展开着的记录（见 sidebar.js，名字都以 cms.menu. 开头）在这里清掉：每次登录进来菜单全部收着 -->
 <script>
 Object.keys(localStorage).forEach(function (key) {
     if (key.indexOf('cms.menu.') === 0) {

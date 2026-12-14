@@ -33,7 +33,7 @@ import com.kaifa.cms.system.site.CurrentSite;
  * 也可以勾选多条一起操作。每次改动以后，网站上受影响的静态页面马上重新生成。
  * 登录人所在的角色要审核时（见角色管理），"发布"是提交审核，内容先变成待审核；
  * 不用审核的人在列表里点"通过"让它上线，点"退回"让它变回草稿。
- * 删除是放进回收站（状态里选"在回收站"能看到），在那里恢复（直接上线）或者彻底删除。
+ * 删除是放进回收站（列表上面点"回收站"页签能看到），在那里恢复（直接上线）或者彻底删除。
  * 勾选的内容可以移动到同类型的别的栏目，移动后编号和网址都会变。
  * 网址里都带着栏目编号：/admin/content/栏目编号/...，因为内容编号只在本栏目内不重复。
  */
@@ -101,9 +101,8 @@ public class ContentController {
         model.addAttribute("category", category);
         model.addAttribute("page", contentService.page(category, filter, page));
         model.addAttribute("filter", filter);
-        model.addAttribute("marks", ContentMark.values());
-        // 搜索条上能选的栏目（搜索提交到全站内容页，见 ContentSearchController）
-        model.addAttribute("searchCategories", categoryService.writableList(currentSite.getId()));
+        model.addAttribute("statusTabs",
+                ContentStatusTab.of(contentService.statusCounts(category), filter.getStatus()));
         boolean review = needsReview(loginUser);
         model.addAttribute("needReview", review);
         model.addAttribute("batchActions", ContentBatchAction.available(review, filter.isRecycleBin()));
@@ -398,7 +397,7 @@ public class ContentController {
     public String delete(@PathVariable int categoryId, @PathVariable long id,
             @RequestParam(defaultValue = "1") int page, ContentFilter filter, RedirectAttributes redirect) {
         return listAction(categoryId, id, page, filter, redirect, "删除内容（放进回收站）",
-                "已放进回收站。在状态里选「在回收站」可以找回来", contentService::delete);
+                "已放进回收站", contentService::delete);
     }
 
     /** 列表上的一个操作：对某个栏目的某条内容做一件事 */

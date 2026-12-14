@@ -1,0 +1,81 @@
+/* ==========================================================================
+   "功能介绍"页专用的样式：一个功能一行（一边文字、一边截图，左右交替），
+   以及最下面的"小细节"卡片。
+   （"点击缩放"专区的样式在 zoom.css 里）
+   ========================================================================== */
+
+@import url("zoom.css");
+
+/* ---------- "点击缩放"专区外面那一层 ---------- */
+
+.features-zoom {
+    padding: 8px 0 24px;
+}
+
+/* ---------- 一个功能一行 ---------- */
+
+.feature-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 64px;
+    align-items: center;
+    padding: 72px 0;
+}
+
+.feature-row + .feature-row {
+    border-top: 1px solid var(--line-soft);
+}
+
+/* 双数行：截图在左、文字在右 */
+.feature-row:nth-child(even) .feature-row-text {
+    order: 2;
+}
+
+.feature-row h2 {
+    font-size: clamp(24px, 2.8vw, 30px);
+}
+
+.feature-row-text > p {
+    margin-top: 12px;
+    font-size: 17px;
+}
+
+.feature-row .checklist {
+    margin-top: 20px;
+}
+
+/* 一行最下面的补充说明，字小一点、颜色浅一点 */
+.feature-row-text > .feature-row-note {
+    margin-top: 20px;
+    font-size: 15px;
+    color: var(--ink-500);
+}
+
+/* ---------- 小细节：六张小卡片 ---------- */
+
+.detail-card h3 {
+    font-size: 17px;
+}
+
+.detail-card .icon-box {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 14px;
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+/* ---------- 平板和手机 ---------- */
+
+@media (max-width: 960px) {
+    .feature-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 32px;
+        padding: 48px 0;
+    }
+
+    /* 窄屏上一律文字在上、截图在下 */
+    .feature-row:nth-child(even) .feature-row-text {
+        order: 0;
+    }
+}

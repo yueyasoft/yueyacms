@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.kaifa.cms.admin.auth.RequireMenu;
+import com.kaifa.cms.common.BusinessException;
 import com.kaifa.cms.system.log.OperateLogService;
 import com.kaifa.cms.system.site.CurrentSite;
 import com.kaifa.cms.template.SiteTemplateStore;
@@ -61,7 +62,13 @@ public class CategoryTemplateController {
             redirect.addFlashAttribute("error", SINGLE_PAGE_DETAIL_MESSAGE);
             return REDIRECT_CATEGORIES;
         }
-        String file = categoryService.templateFile(category, kind);
+        String file;
+        try {
+            file = categoryService.templateFile(category, kind);
+        } catch (BusinessException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+            return REDIRECT_CATEGORIES;
+        }
         addUsedNote(model, file);
         return editPage.show(model, place(category, kind), file);
     }
@@ -78,7 +85,13 @@ public class CategoryTemplateController {
             redirect.addFlashAttribute("error", SINGLE_PAGE_DETAIL_MESSAGE);
             return REDIRECT_CATEGORIES;
         }
-        String file = categoryService.templateFile(category, kind);
+        String file;
+        try {
+            file = categoryService.templateFile(category, kind);
+        } catch (BusinessException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+            return REDIRECT_CATEGORIES;
+        }
         addUsedNote(model, file);
         String errorView = editPage.save(model, place(category, kind), file, content);
         if (errorView != null) {

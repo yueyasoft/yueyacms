@@ -25,7 +25,7 @@ import com.kaifa.cms.template.SiteTemplateStore.CategoryTemplate;
 
 /**
  * 后台「模板管理」：当前站点的栏目模板（列表模板、内容模板、单页模板）一览，能新建、改、复制、改名、删除，
- * 每个模板后面写着哪些栏目在用；下面是公用模板和模板图片的入口。栏目用哪个模板在栏目的「编辑」里选。
+ * 每个模板后面写着哪些栏目在用；下面是公用模板和样式文件的入口。栏目用哪个模板在栏目的「编辑」里选。
  */
 @Controller
 @RequestMapping("/admin/template")

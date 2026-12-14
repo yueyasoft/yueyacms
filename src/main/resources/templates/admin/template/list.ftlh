@@ -3,7 +3,7 @@
 <#assign sharedUrl = rc.contextPath + "/admin/shared-template">
 <#-- 一行上"复制""改名"用的小表单：点了先弹层问新名字，填了才提交（见 admin.js 的 data-prompt） -->
 <#macro nameAction row path label>
-<form method="post" action="${baseUrl}/${path}" data-prompt="${label}：新模板的名字（小写字母、数字、短横线）" data-prompt-field="newName">
+<form method="post" action="${baseUrl}/${path}" data-prompt="${label}" data-prompt-field="newName">
     <input type="hidden" name="file" value="${row.file()}">
     <input type="hidden" name="newName" value="">
     <button type="submit" class="layui-btn layui-btn-xs layui-btn-primary">${label}</button>
@@ -11,16 +11,26 @@
 </#macro>
 <@layout.page title="模板管理" active="template" stylesheet="category.css"
     crumbs=[{"name": "后台首页", "url": "/admin"}, {"name": "模板管理", "url": ""}]>
-<#-- 新建：选种类、填名字。内容模板要用栏目类型自己的字段，所以分类型 -->
-<form class="toolbar-search tpl-create layui-form" method="post" action="${baseUrl}/create">
-    <select class="layui-select" name="kind" required>
-        <#list kindOptions as value, label>
-        <option value="${value}">${label}</option>
-        </#list>
-    </select>
-    <input class="layui-input" type="text" name="name" maxlength="50" placeholder="名字，如 news" required>
-    <button type="submit" class="layui-btn"><i class="layui-icon layui-icon-add-1"></i> 新建模板</button>
-</form>
+<#-- 新建：点按钮后在弹层里选模板类型、填名字（见 admin.js 的 data-dialog）。内容模板要用栏目类型自己的字段，所以分类型 -->
+<div class="tpl-create">
+    <button type="button" class="layui-btn" data-dialog="createTemplateDialog" data-dialog-title="新建模板"><i class="layui-icon layui-icon-add-1"></i> 新建模板</button>
+</div>
+<template id="createTemplateDialog">
+    <form class="layui-form" method="post" action="${baseUrl}/create">
+        <div class="form-row">
+            <label class="form-label">模板类型</label>
+            <select name="kind" required>
+                <#list kindOptions as value, label>
+                <option value="${value}">${label}</option>
+                </#list>
+            </select>
+        </div>
+        <div class="form-row">
+            <label class="form-label">名字</label>
+            <input class="layui-input" type="text" name="name" maxlength="50" required>
+        </div>
+    </form>
+</template>
 <div class="cat-table-wrap">
     <table class="cat-table">
         <thead>
@@ -63,7 +73,7 @@
     <div class="layui-card-header">
         公用模板
         <#-- 点了弹层问名字，填了才提交（见 admin.js 的 data-prompt） -->
-        <form class="card-header-action" method="post" action="${sharedUrl}" data-prompt="新公用模板的名字（小写字母、数字、短横线，如 sidebar）" data-prompt-field="name">
+        <form class="card-header-action" method="post" action="${sharedUrl}" data-prompt="新建公用模板" data-prompt-field="name">
             <input type="hidden" name="name" value="">
             <button type="submit" class="layui-btn layui-btn-primary layui-btn-sm"><i class="layui-icon layui-icon-add-1"></i> 新建公用模板</button>
         </form>
@@ -73,7 +83,7 @@
                 <#list sharedFixed as name, label>
                 <a href="${sharedUrl}/${name}">${label}</a>
                 </#list>
-                <a href="${rc.contextPath}/admin/theme-file">模板图片</a>
+                <a href="${rc.contextPath}/admin/theme-file">样式文件</a>
                 <#list sharedCustom as name>
                 <a href="${sharedUrl}/${name}">${name}.ftlh</a>
                 </#list>

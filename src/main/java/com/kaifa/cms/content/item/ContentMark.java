@@ -2,7 +2,7 @@ package com.kaifa.cms.content.item;
 
 /**
  * 内容上能打的三种记号：置顶、推荐、头条。
- * 后台列表按记号筛选、给内容打上或去掉记号，都用这里的定义。
+ * 后台列表里给内容打上或去掉记号，用这里的定义。
  */
 public enum ContentMark {
 
@@ -21,16 +21,6 @@ public enum ContentMark {
         this.code = code;
         this.column = column;
         this.label = label;
-    }
-
-    /** 按代号找记号，没有这个代号返回 null */
-    public static ContentMark of(String code) {
-        for (ContentMark mark : values()) {
-            if (mark.code.equals(code)) {
-                return mark;
-            }
-        }
-        return null;
     }
 
     public String getCode() {

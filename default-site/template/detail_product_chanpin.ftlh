@@ -1,6 +1,7 @@
 <#-- 产品中心（产品栏目）的内容模板，照京东商品页排：
-     上面左边是大图和一排小图（产品图集，没传图集就用缩略图），点小图换大图（theme/product.js）；
-     右边是名称、价格（有市场价就划掉显示）、品牌型号库存单位、购买和说明书按钮。
+     上面左边是固定宽度的大图和一排小图（产品图集，没传图集就用缩略图），点小图换大图（theme/product.js）；
+     右边是名称、副标题和浏览量、价格（有市场价就划掉显示）、一行一条的属性（品牌、型号、库存、单位、联系电话、公司地址）、
+     购买和说明书按钮。
      下面是选项卡：详细介绍、规格参数（一行一条"名称：值"，显示成表格）、产品特点，哪项没填就没有那一页。
      category 是所属栏目，content 是这条产品，fieldViews 是逐项的字段，tags 是标签，previous、next 是上一个、下一个。
      字段的名称用栏目里设的（view.field.name），后台改了名字这里跟着变。样式在 theme/product.css -->
@@ -46,9 +47,12 @@
 
         <div class="pd-info">
             <h1 class="pd-title">${content.title}</h1>
-            <#if content.subtitle??>
-            <p class="pd-subtitle">${content.subtitle}</p>
-            </#if>
+            <div class="pd-meta">
+                <#if content.subtitle??>
+                <span class="pd-subtitle">${content.subtitle}</span>
+                </#if>
+                <span class="pd-views">浏览 <@extra.views content=content /></span>
+            </div>
             <#if content.fields.price?has_content>
             <div class="pd-price-box">
                 <span class="pd-price-label">${extra.field(fieldViews, "price").field.name}</span>
@@ -58,21 +62,23 @@
                 </#if>
             </div>
             </#if>
+            <#-- 属性一行一条：名字在左边对齐成一列，值在右边。电话在手机上点一下就能拨号（拨号的号码只留数字、加号、短横线） -->
             <dl class="pd-brief">
-                <#list ["brand", "model", "stock", "unit"] as code>
+                <#list ["brand", "model", "stock", "unit", "contact_phone", "company_address"] as code>
                 <#if extra.filled(fieldViews, code)>
                 <#assign view = extra.field(fieldViews, code)>
                 <div>
                     <dt>${view.field.name}</dt>
+                    <#if code == "contact_phone">
+                    <dd><a href="tel:${view.text?replace("[^0-9+\\-]", "", "r")}">${view.text}</a></dd>
+                    <#else>
                     <dd>${view.text}</dd>
+                    </#if>
                 </div>
                 </#if>
                 </#list>
-                <div>
-                    <dt>浏览</dt>
-                    <dd><@extra.views content=content /></dd>
-                </div>
             </dl>
+            <#if extra.filled(fieldViews, "buy_url") || extra.filled(fieldViews, "manual")>
             <div class="pd-actions">
                 <#if extra.filled(fieldViews, "buy_url")>
                 <a class="btn btn-solid" href="${extra.field(fieldViews, "buy_url").text}" target="_blank" rel="nofollow noopener">立即购买</a>
@@ -82,6 +88,7 @@
                 <a class="btn btn-ghost" href="${rc.contextPath}${manual.text}" target="_blank" download>${manual.field.name}</a>
                 </#if>
             </div>
+            </#if>
         </div>
     </div>
 

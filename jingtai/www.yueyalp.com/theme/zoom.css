@@ -1,0 +1,195 @@
+/* ==========================================================================
+   "点击缩放"专区：全站唯一的深色块，颜色和软件里的弹窗一样（深蓝黑底）。
+   首页（开和不开的对比视频）和"功能介绍"页（四个要点）都用它。
+   ========================================================================== */
+
+.zoom-panel {
+    position: relative;
+    padding: 64px 56px;
+    border-radius: 28px;
+    background:
+        radial-gradient(780px 380px at 88% -8%, rgba(47, 125, 246, 0.32), transparent 66%),
+        var(--dark);
+    color: var(--dark-muted);
+    overflow: hidden;
+}
+
+/* ---------- 标题 ---------- */
+
+.zoom-head {
+    max-width: 720px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.zoom-head h2 {
+    font-size: clamp(28px, 3.4vw, 38px);
+    color: #FFFFFF;
+}
+
+.zoom-head p {
+    margin-top: 14px;
+    font-size: 17px;
+}
+
+.zoom-panel .eyebrow,
+.zoom-panel a {
+    color: #8AB8FF;
+}
+
+.zoom-panel strong {
+    color: var(--dark-text);
+}
+
+/* ---------- 深色底上的截图框和占位框 ---------- */
+
+.zoom-panel .shot {
+    background: #141925;
+    border-color: var(--dark-line-strong);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+}
+
+.zoom-panel .shot.is-empty,
+.zoom-panel .thumb.is-empty {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.24);
+    box-shadow: none;
+}
+
+.zoom-panel .media-empty {
+    color: var(--dark-muted);
+}
+
+.zoom-panel .media-empty strong {
+    color: var(--dark-text);
+}
+
+.zoom-panel .media-empty code {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: transparent;
+    color: #A9C8FF;
+}
+
+.zoom-panel .media-empty .icon {
+    color: #8AB8FF;
+    opacity: 0.9;
+}
+
+/* ---------- 左右对比：没开 / 开了（首页用） ---------- */
+
+.zoom-compare {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 44px;
+}
+
+.zoom-compare figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 14px;
+    font-size: 14px;
+}
+
+.zoom-tag {
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--dark-text);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.zoom-tag--on {
+    background: var(--blue);
+    color: #FFFFFF;
+}
+
+/* ---------- 四个要点，每个配一段动图（功能介绍页用，两列） ---------- */
+
+.zoom-points {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 44px;
+}
+
+.zoom-point {
+    border: 1px solid var(--dark-line);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.03);
+    overflow: hidden;
+}
+
+.zoom-point .thumb {
+    aspect-ratio: 16 / 10;
+    background: #141925;
+    border-bottom: 1px solid var(--dark-line);
+}
+
+.zoom-point-body {
+    padding: 22px 24px 26px;
+}
+
+.zoom-point h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 19px;
+    color: #FFFFFF;
+}
+
+.zoom-point h3 .icon {
+    color: #8AB8FF;
+}
+
+.zoom-point p {
+    margin-top: 8px;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+/* ---------- 专区最下面的一行说明 ---------- */
+
+.zoom-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-top: 36px;
+    padding-top: 24px;
+    border-top: 1px solid var(--dark-line);
+    font-size: 15px;
+}
+
+.zoom-foot-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+}
+
+/* ---------- 平板和手机 ---------- */
+
+@media (max-width: 1024px) {
+    .zoom-panel {
+        padding: 48px 32px;
+    }
+}
+
+@media (max-width: 720px) {
+    .zoom-panel {
+        margin: 0 -8px;
+        padding: 40px 20px;
+        border-radius: 20px;
+    }
+
+    .zoom-compare,
+    .zoom-points {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

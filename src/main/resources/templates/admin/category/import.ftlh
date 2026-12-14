@@ -1,17 +1,8 @@
 <#import "/admin/layout.ftlh" as layout>
 <#assign baseUrl = rc.contextPath + "/admin/category/package">
-<#-- 导入栏目分两步：先传包，再看清单确认。plan 有值时是第二步 -->
+<#-- 导入栏目的确认页：包在栏目列表上点「导入栏目」传上来，这里列出清单让人确认 -->
 <@layout.page title="导入栏目" active="category" stylesheet="category.css"
     crumbs=[{"name": "后台首页", "url": "/admin"}, {"name": "栏目管理", "url": "/admin/category"}, {"name": "导入栏目", "url": ""}]>
-<#if !plan??>
-<form class="pack-upload" method="post" action="${baseUrl}/import/upload" enctype="multipart/form-data">
-    <input class="layui-input" type="file" name="file" accept=".zip" required>
-    <div class="form-actions">
-        <button type="submit" class="layui-btn"><i class="layui-icon layui-icon-upload"></i> 上传</button>
-        <a class="layui-btn layui-btn-primary" href="${rc.contextPath}/admin/category"><i class="layui-icon layui-icon-left"></i> 返回</a>
-    </div>
-</form>
-<#else>
 <form class="layui-form" method="post" action="${baseUrl}/import/confirm">
     <h2 class="pack-title">栏目</h2>
     <div class="cat-table-wrap">
@@ -91,5 +82,4 @@
         <button type="submit" class="layui-btn layui-btn-primary" formaction="${baseUrl}/import/cancel" formnovalidate>取消</button>
     </div>
 </form>
-</#if>
 </@layout.page>

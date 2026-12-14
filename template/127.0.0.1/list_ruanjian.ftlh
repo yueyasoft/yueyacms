@@ -7,7 +7,7 @@
 <section class="page-hero">
     <div class="container">
         <p class="eyebrow">DOWNLOADS</p>
-        <h1>${category.name}</h1>
+        <h1>${category.name}<span class="hero-tag">演示模板</span></h1>
         <#if category.description??>
         <p>${category.description}</p>
         </#if>

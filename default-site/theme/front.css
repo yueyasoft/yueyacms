@@ -545,9 +545,25 @@ img {
     color: #333;
 }
 
+/* "页面"那一列的链接分两列排，先排满左边一列再排右边；每列第一个链接顶上不留空，两列才对得齐 */
+.footer-links {
+    column-count: 2;
+    column-gap: 32px;
+}
+
+.footer-links a {
+    margin: 0 0 8px;
+    break-inside: avoid;
+}
+
+/* 下划线平时就占着位置、是透明的，鼠标移上去才变黑：链接的高度不变，两列的排法就不会跟着动 */
+.footer-col a {
+    border-bottom: 1px solid transparent;
+}
+
 .footer-col a:hover {
     color: #000;
-    border-bottom: 1px solid #111;
+    border-bottom-color: #111;
     width: fit-content;
 }
 
@@ -601,6 +617,21 @@ img {
     font-size: clamp(30px, 4vw, 46px);
     letter-spacing: -.02em;
     line-height: 1.15;
+}
+
+/* 大标题后面的小标签 */
+.hero-tag {
+    display: inline-block;
+    margin-left: 14px;
+    padding: 3px 10px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: 0;
+    color: var(--muted);
+    background: #fff;
+    border: 1px solid #d0d0d0;
+    vertical-align: middle;
 }
 
 .page-hero p {

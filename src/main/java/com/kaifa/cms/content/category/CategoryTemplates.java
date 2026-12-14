@@ -42,9 +42,12 @@ public class CategoryTemplates {
         return singlePage && SiteTemplateStore.LIST.equals(slot) ? SiteTemplateStore.PAGE : slot;
     }
 
-    /** 栏目的内容模板按哪个类型分：以前建的栏目没记类型的，按默认类型算 */
+    /** 栏目的内容模板按哪个类型分：就是栏目的类型。栏目没记类型说明数据不对，报错 */
     public String typeOf(Category category) {
-        return category.getTypeCode() == null ? BuiltInCategoryTypes.DEFAULT_CODE : category.getTypeCode();
+        if (category.getTypeCode() == null) {
+            throw new IllegalStateException("栏目「" + category.getName() + "」没有记类型");
+        }
+        return category.getTypeCode();
     }
 
     /** 这个栏目有没有这个位置：单页栏目没有内容模板 */
@@ -54,7 +57,7 @@ public class CategoryTemplates {
 
     /**
      * 栏目某个位置用的模板文件，带站点文件夹；单页栏目的 DETAIL 返回 null。
-     * 还没记过用哪个的（以前建的栏目）先把它原来按英文代号起名的文件改成新名字再记上；文件不在了照默认模板补一份。
+     * 栏目没记用哪个模板、或者记的模板文件不在了，都报错
      */
     public String file(Category category, String prefix, String slot) {
         if (!hasSlot(category, slot)) {
@@ -62,10 +65,13 @@ public class CategoryTemplates {
         }
         String bound = bound(category, slot);
         if (bound == null) {
-            bound = adoptLegacy(category, prefix, slot);
+            throw new BusinessException("栏目「" + category.getName() + "」没有设置模板");
         }
-        store.ensureFile(prefix + "/" + bound, store.defaultFor(kindOf(category, slot)));
-        return prefix + "/" + bound;
+        String file = prefix + "/" + bound;
+        if (!store.exists(file)) {
+            throw new BusinessException("栏目「" + category.getName() + "」用的模板文件不存在：" + file);
+        }
+        return file;
     }
 
     /**
@@ -117,7 +123,7 @@ public class CategoryTemplates {
                 // 下级栏目是单页、上级不是：上级没有单页模板可用，单独建一套
                 setBound(category, slot, prepareOwn(category, null, prefix, slot));
             } else {
-                // 用上级的：上级的模板文件还没落到实处的，先落实好
+                // 用上级的：上级的模板文件不在了会报错
                 String parentFile = file(parent, prefix, slot);
                 setBound(category, slot, parentFile.substring(prefix.length() + 1));
             }
@@ -130,15 +136,10 @@ public class CategoryTemplates {
         if (store.exists(prefix + "/" + own)) {
             return own;
         }
-        String current = existing == null ? null : bound(existing, slot);
-        if (existing != null && current == null) {
-            // 以前建的栏目还没记过用哪个：它的模板还是按英文代号起名的老文件
-            current = store.legacyCategoryFile(existing.getCode(), slot);
-        }
-        if (current != null && store.exists(prefix + "/" + current)) {
-            store.write(prefix + "/" + own, store.read(prefix + "/" + current));
+        if (existing == null) {
+            store.createFromDefault(prefix + "/" + own, store.defaultFor(kindOf(category, slot)));
         } else {
-            store.ensureFile(prefix + "/" + own, store.defaultFor(kindOf(category, slot)));
+            store.write(prefix + "/" + own, store.read(file(existing, prefix, slot)));
         }
         return own;
     }
@@ -216,46 +217,20 @@ public class CategoryTemplates {
         return String.join("、", categories.stream().map(Category::getName).toList());
     }
 
-    /** 导入整站包时用：栏目记成包里说的模板（文件已经放好），没说的就用以前那种按英文代号起名的文件 */
-    public void bindImported(Category category, String prefix, String listTemplate, String detailTemplate) {
-        for (String slot : List.of(SiteTemplateStore.LIST, SiteTemplateStore.DETAIL)) {
-            if (!hasSlot(category, slot)) {
-                continue;
-            }
-            String chosen = SiteTemplateStore.LIST.equals(slot) ? listTemplate : detailTemplate;
-            if (chosen != null && usable(category, slot, prefix, chosen)) {
-                setBound(category, slot, chosen);
-            } else if (store.exists(prefix + "/" + store.legacyCategoryFile(category.getCode(), slot))) {
-                moveLegacy(category, prefix, slot);
-            }
-        }
-        categoryMapper.updateTemplates(category);
-    }
-
-    private String adoptLegacy(Category category, String prefix, String slot) {
-        String own = moveLegacy(category, prefix, slot);
-        categoryMapper.updateTemplates(category);
-        return own;
-    }
-
-    /** 以前按英文代号起名的模板文件改成"单独一套"的新名字（新名字已经有文件的照样盖掉），记在 category 上 */
-    private String moveLegacy(Category category, String prefix, String slot) {
-        String own = ownFile(category, slot);
-        String legacy = prefix + "/" + store.legacyCategoryFile(category.getCode(), slot);
-        if (store.exists(legacy)) {
-            store.write(prefix + "/" + own, store.read(legacy));
-            templateService.delete(legacy);
-        }
-        setBound(category, slot, own);
-        return own;
-    }
-
-    private boolean usable(Category category, String slot, String prefix, String file) {
-        CategoryTemplate template = find(prefix, file);
+    /**
+     * 这个文件名是不是这个栏目在这个位置能用的模板：种类要对，内容模板还要和栏目同类型。
+     * 只看文件名，不看文件在不在。导入栏目包、整站包查包里的栏目时也用它
+     */
+    public boolean fits(Category category, String slot, String file) {
+        CategoryTemplate template = store.parseCategoryTemplate(file);
         if (template == null || !template.kind().equals(kindOf(category, slot))) {
             return false;
         }
         return !SiteTemplateStore.DETAIL.equals(slot) || template.typeCode().equals(typeOf(category));
+    }
+
+    private boolean usable(Category category, String slot, String prefix, String file) {
+        return fits(category, slot, file) && store.exists(prefix + "/" + file);
     }
 
     /** "单独建一套"的文件名：名字就是栏目英文代号 */

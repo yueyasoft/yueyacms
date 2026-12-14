@@ -56,7 +56,7 @@ public class SiteTemplateStore {
     private static final Pattern TEMPLATE_NAME = Pattern.compile("[a-z0-9][a-z0-9-]{0,49}");
     /** 栏目类型的代号 */
     private static final Pattern TYPE_CODE = Pattern.compile("[a-z][a-z0-9]{0,29}");
-    /** 三种栏目模板没有文件时照着复制的默认模板 */
+    /** 新建三种栏目模板时照着复制的默认模板 */
     private static final Map<String, String> DEFAULT_FILES = Map.of(
             LIST, "list.ftlh", DETAIL, "detail.ftlh", PAGE, "list-single.ftlh");
     private static final String DEFAULTS_LOCATION = "site-template/";
@@ -129,14 +129,14 @@ public class SiteTemplateStore {
         return fileNames(prefix).stream().map(this::parseCategoryTemplate).filter(Objects::nonNull).toList();
     }
 
-    /** 某种栏目模板没有文件时照着复制的默认模板的文件名 */
+    /** 新建某种栏目模板时照着复制的默认模板的文件名 */
     public String defaultFor(String kind) {
         return DEFAULT_FILES.get(kind);
     }
 
-    /** 以前的栏目模板文件名：栏目英文代号_list.ftlh、栏目英文代号_detail.ftlh。以前建的栏目、以前导出的整站包里还是这个名字 */
-    public String legacyCategoryFile(String categoryCode, String kind) {
-        return categoryCode + "_" + kind + TEMPLATE_SUFFIX;
+    /** 站点固定的那几个公用模板的文件名（不带站点文件夹），例如 home.ftlh。整站包里必须都有 */
+    public List<String> siteFileNames() {
+        return SITE_KINDS.stream().map(kind -> kind + TEMPLATE_SUFFIX).toList();
     }
 
     /** 站点的某个公用模板的文件名。kind 是 SITE_KINDS 里的一个，或者用户自己起的名字 */
@@ -215,15 +215,15 @@ public class SiteTemplateStore {
         return file.substring(0, file.length() - TEMPLATE_SUFFIX.length());
     }
 
-    /** 站点公共的几个模板，哪个还没有就从默认模板复制一份；已经有的不动 */
-    public void ensureSiteFiles(String prefix) {
+    /** 新建站点时用：把站点公共的几个模板从默认模板各复制一份；已经有的不动 */
+    public void createSiteFiles(String prefix) {
         for (String kind : SITE_KINDS) {
             copyDefaultIfMissing(siteFile(prefix, kind), kind + TEMPLATE_SUFFIX);
         }
     }
 
-    /** 某个文件还没有时，从程序自带的默认模板复制一份。defaultName 是默认模板的文件名 */
-    public void ensureFile(String file, String defaultName) {
+    /** 新建模板时用：从程序自带的默认模板复制一份。defaultName 是默认模板的文件名 */
+    public void createFromDefault(String file, String defaultName) {
         copyDefaultIfMissing(file, defaultName);
     }
 

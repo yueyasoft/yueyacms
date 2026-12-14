@@ -85,10 +85,13 @@ public class SiteService {
         return site != null && site.isEnabled() ? site : null;
     }
 
-    /** 站点公共的某种模板的文件名。kind 是 SiteTemplateStore.SITE_KINDS 里的一个。文件还没有时先从默认模板复制一份 */
+    /** 站点公共的某种模板的文件名。kind 是 SiteTemplateStore.SITE_KINDS 里的一个。文件不在了就报错 */
     public String templateFile(Site site, String kind) {
-        templateStore.ensureSiteFiles(site.getPrefix());
-        return templateStore.siteFile(site.getPrefix(), kind);
+        String file = templateStore.siteFile(site.getPrefix(), kind);
+        if (!templateStore.exists(file)) {
+            throw new BusinessException("模板文件不存在：" + file);
+        }
+        return file;
     }
 
     /**
@@ -190,8 +193,8 @@ public class SiteService {
             throw new BusinessException(DOMAIN_USED_MESSAGE);
         }
         schema.createSiteTables(site.getPrefix());
-        templateStore.ensureSiteFiles(site.getPrefix());
-        siteAssets.ensure(site.getPrefix());
+        templateStore.createSiteFiles(site.getPrefix());
+        siteAssets.create(site.getPrefix());
     }
 
     /** 给还没有域名的站点填上域名：先把它的数据表（栏目的、站点自己的）、模板文件、静态文件夹改成域名，最后把域名记上 */
@@ -199,7 +202,7 @@ public class SiteService {
         String oldPrefix = existing.getPrefix();
         templateStore.renameSite(oldPrefix, domain);
         // 公用模板这时就准备好，和新增站点时一样
-        templateStore.ensureSiteFiles(domain);
+        templateStore.createSiteFiles(domain);
         categoryService.applySitePrefix(existing.getId(), oldPrefix, domain);
         schema.renameSiteTables(oldPrefix, domain);
         staticStore.renameSite(oldPrefix, domain);

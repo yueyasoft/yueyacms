@@ -55,11 +55,6 @@ public interface CategoryMapper {
             + " WHERE id = #{id} AND site_id = #{siteId}")
     int update(Category category);
 
-    /** 只改栏目用哪个模板 */
-    @Update("UPDATE cms_category SET list_template = #{listTemplate}, detail_template = #{detailTemplate}"
-            + " WHERE id = #{id} AND site_id = #{siteId}")
-    void updateTemplates(Category category);
-
     /** 模板改了名：用着它的栏目都记上新名字（列表模板和内容模板两处都换） */
     @Update("UPDATE cms_category SET"
             + " list_template = CASE WHEN list_template = #{from} THEN #{to} ELSE list_template END,"

@@ -26,7 +26,7 @@ public class Category {
     private List<Category> children = new ArrayList<>();
     private String name;
     private String code;
-    /** 栏目类型的代号（见 BuiltInCategoryTypes），新建栏目时选定，以后不能换；以前建的栏目可能没有 */
+    /** 栏目类型的代号（见 BuiltInCategoryTypes），新建栏目时选定，以后不能换 */
     private String typeCode;
     /** 存放这个栏目内容的数据表，新建栏目时由程序建好 */
     private String tableName;

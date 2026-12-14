@@ -1,0 +1,119 @@
+/* ==========================================================================
+   首页专用的样式：第一屏、其他功能的小卡片。
+   （"点击缩放"对比区的样式在 zoom.css 里）
+   ========================================================================== */
+
+@import url("zoom.css");
+
+/* ---------- 第一屏：左边文字，右边演示视频 ---------- */
+
+.hero {
+    padding: 72px 0 64px;
+    background:
+        radial-gradient(720px 420px at 90% 0%, rgba(47, 125, 246, 0.16), transparent 70%),
+        linear-gradient(180deg, var(--blue-100) 0%, #FFFFFF 82%);
+    overflow: hidden;
+}
+
+.hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 56px;
+    align-items: center;
+}
+
+.hero h1 {
+    margin-top: 20px;
+    font-size: clamp(36px, 4.6vw, 54px);
+    line-height: 1.18;
+    letter-spacing: -0.01em;
+}
+
+.hero-lead {
+    margin-top: 20px;
+    font-size: 18px;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+}
+
+.hero-note {
+    margin-top: 18px;
+    font-size: 13px;
+    color: var(--ink-500);
+}
+
+/* ---------- "点击缩放"对比区外面那一层 ---------- */
+
+.zoom-section {
+    padding: 16px 0 88px;
+}
+
+/* ---------- 其他功能：小卡片，只有标题和一句话 ---------- */
+
+.feature-card {
+    display: block;
+    padding: 20px 22px 22px;
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    box-shadow: var(--shadow-card);
+    color: inherit;
+    transition: border-color 0.15s, transform 0.15s;
+}
+
+.feature-card:hover {
+    border-color: var(--blue-300);
+    text-decoration: none;
+    transform: translateY(-2px);
+}
+
+.feature-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+}
+
+.feature-card h3 .icon {
+    color: var(--blue);
+}
+
+.feature-card p {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ink-500);
+}
+
+/* ---------- 平板和手机 ---------- */
+
+@media (max-width: 960px) {
+    .hero {
+        padding: 48px 0 48px;
+    }
+
+    .hero-inner {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 40px;
+    }
+}
+
+@media (max-width: 720px) {
+    .zoom-section {
+        padding-bottom: 56px;
+    }
+
+    .hero-lead {
+        font-size: 17px;
+    }
+
+    /* 手机上两个按钮排不下一行时，各占一整行、一样宽 */
+    .hero-actions .btn {
+        flex: 1 1 auto;
+    }
+}
