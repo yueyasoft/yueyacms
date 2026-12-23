@@ -1,5 +1,11 @@
 package com.kaifa.cms.system.site;
 
+import java.security.cert.X509Certificate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.Map;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,11 +18,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.kaifa.cms.admin.auth.RequireMenu;
 import com.kaifa.cms.common.BusinessException;
 import com.kaifa.cms.system.https.CertStore;
+import com.kaifa.cms.system.https.HttpsServer;
 import com.kaifa.cms.system.log.OperateLogService;
 
 /**
  * 后台站点管理页面：站点的列表、新增（必须填域名）、修改、删除。
- * 站点的模板和样式在栏目管理里改，见 SharedTemplateController；https 证书见 SiteHttpsController。
+ * 站点的模板和样式在栏目管理里改，见 SharedTemplateController；https 的申请和关闭见 SiteHttpsController。
  */
 @Controller
 @RequestMapping("/admin/site")
@@ -29,22 +36,26 @@ public class SiteController {
     private static final String LIST_VIEW = "admin/site/list";
     private static final String FORM_VIEW = "admin/site/form";
     private static final String REDIRECT_LIST = "redirect:/admin/site";
+    private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     private final SiteService siteService;
     private final OperateLogService operateLog;
     private final CertStore certStore;
+    private final HttpsServer httpsServer;
 
-    public SiteController(SiteService siteService, OperateLogService operateLog, CertStore certStore) {
+    public SiteController(SiteService siteService, OperateLogService operateLog, CertStore certStore,
+            HttpsServer httpsServer) {
         this.siteService = siteService;
         this.operateLog = operateLog;
         this.certStore = certStore;
+        this.httpsServer = httpsServer;
     }
 
     @GetMapping
     public String list(Model model) {
         model.addAttribute("sites", siteService.list());
-        // 哪些域名传了 https 证书，列表上显示"已开启"
-        model.addAttribute("httpsDomains", certStore.domains());
+        model.addAttribute("httpsExpireDays", httpsExpireDays());
+        model.addAttribute("httpsProblem", httpsServer.getProblem());
         return LIST_VIEW;
     }
 
@@ -103,6 +114,17 @@ public class SiteController {
             redirect.addFlashAttribute("error", e.getMessage());
         }
         return REDIRECT_LIST;
+    }
+
+    /** 开了 https 的域名 → 证书哪天到期。证书文件坏了读不出来的写"证书读不出来" */
+    private Map<String, String> httpsExpireDays() {
+        Map<String, String> days = new HashMap<>();
+        for (String domain : certStore.domains()) {
+            X509Certificate certificate = certStore.certificate(domain);
+            days.put(domain, certificate == null ? "证书读不出来"
+                    : certificate.getNotAfter().toInstant().atZone(ZoneId.systemDefault()).format(DAY) + " 到期");
+        }
+        return days;
     }
 
     /** 设成默认站点 */

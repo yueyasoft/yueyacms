@@ -28,7 +28,7 @@ import com.kaifa.cms.system.site.Site;
  * 这是网站地图标准规定的上限），index.xml 是总目录，列着各个清单文件；
  * 站点静态文件夹根目录下的 robots.txt，把每个清单文件的地址各写一行。
  * 清单里放：首页、全部栏目的第一页、已发布的内容页（带发布日期）、标签页。
- * 网址要写完整的：站点传了证书就用 https，没传用 http。
+ * 网址要写完整的：站点有证书就用 https，没有用 http。
  */
 @Service
 public class SitemapGenerator {
@@ -109,7 +109,10 @@ public class SitemapGenerator {
                 return;
             }
             for (ContentRef ref : refs) {
-                files.add(urls.contentOf(category.getContentFolder(), ref.getContentId()), ref.getPublishAt());
+                String url = ref.getFolder() == null
+                        ? urls.contentOf(category.getContentFolder(), ref.getContentId())
+                        : urls.specialOf(category.getContentFolder(), ref.getFolder());
+                files.add(url, ref.getPublishAt());
             }
             afterId = refs.get(refs.size() - 1).getContentId();
         }

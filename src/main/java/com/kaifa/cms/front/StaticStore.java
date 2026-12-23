@@ -1,6 +1,7 @@
 package com.kaifa.cms.front;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -108,6 +109,15 @@ public class StaticStore {
 
     /** 写一个文件：先写到旁边的临时文件，写完再一下子换上去，访客不会读到写了一半的文件 */
     public void write(String siteFolder, String file, byte[] data) {
+        try {
+            AtomicFiles.write(filePath(siteFolder, file), data);
+        } catch (IOException e) {
+            throw new UncheckedIOException("写文件失败：" + file, e);
+        }
+    }
+
+    /** 写一个大文件：内容一路读一路写，不整个放进内存。也是先写临时文件再换上去 */
+    public void write(String siteFolder, String file, InputStream data) {
         try {
             AtomicFiles.write(filePath(siteFolder, file), data);
         } catch (IOException e) {

@@ -1,8 +1,11 @@
 package com.kaifa.cms.content.tag;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.springframework.stereotype.Service;
@@ -66,6 +69,25 @@ public class TagService {
     public List<Tag> tagsOf(Category category, long contentId) {
         return tagMapper.findByContent(siteTables.tag(category.getSiteId()), relation(category),
                 category.getId(), contentId);
+    }
+
+    /**
+     * 一批内容各自的全部标签，"内容编号 → 标签"，每条内容的标签和 tagsOf 取出来的一样、顺序也一样；
+     * 没打标签的内容不在里面。整批生成内容页时一次查出一批，不一条一条查
+     */
+    public Map<Long, List<Tag>> tagsOfContents(Category category, Collection<Long> contentIds) {
+        Map<Long, List<Tag>> result = new HashMap<>();
+        if (contentIds.isEmpty()) {
+            return result;
+        }
+        for (Map<String, Object> row : tagMapper.findByContents(siteTables.tag(category.getSiteId()),
+                relation(category), category.getId(), contentIds)) {
+            Tag tag = new Tag();
+            tag.setId(((Number) row.get("id")).longValue());
+            tag.setName((String) row.get("name"));
+            result.computeIfAbsent(((Number) row.get("content_id")).longValue(), key -> new ArrayList<>()).add(tag);
+        }
+        return result;
     }
 
     /** 一条内容的标签写成用逗号隔开的一行字，填进表单的输入框 */

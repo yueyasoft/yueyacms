@@ -140,6 +140,8 @@ public class SitePackage {
         /** 栏目用的列表模板（单页栏目是单页模板）和内容模板的文件名。单页栏目没有内容模板；别的都必须写，文件得在包里 */
         private String listTemplate;
         private String detailTemplate;
+        /** 专题栏目调用哪个栏目的内容，写那个栏目的英文代号；别的类型的栏目没有（null） */
+        private String sourceCode;
 
         public Integer getId() {
             return id;
@@ -243,6 +245,14 @@ public class SitePackage {
 
         public void setDetailTemplate(String detailTemplate) {
             this.detailTemplate = detailTemplate;
+        }
+
+        public String getSourceCode() {
+            return sourceCode;
+        }
+
+        public void setSourceCode(String sourceCode) {
+            this.sourceCode = sourceCode;
         }
     }
 }

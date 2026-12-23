@@ -67,6 +67,16 @@ public class CategoryService {
         return builtInTypes.isSinglePage(category.getTypeCode());
     }
 
+    /** 这个栏目是不是专题栏目：里面每条内容是一个专题页，按关键词把调用栏目里的内容聚到一起 */
+    public boolean isSpecial(Category category) {
+        return builtInTypes.isSpecial(category.getTypeCode());
+    }
+
+    /** 这个栏目类型是不是专题 */
+    public boolean isSpecialType(String typeCode) {
+        return builtInTypes.isSpecial(typeCode);
+    }
+
     /** 这个栏目类型是不是单页 */
     public boolean isSinglePageType(String typeCode) {
         return builtInTypes.isSinglePage(typeCode);
@@ -228,6 +238,9 @@ public class CategoryService {
         if (schema.hasContent(category)) {
             throw new BusinessException("这个栏目里还有内容（回收站里的也算），请先删除这些内容，回收站里的要彻底删除");
         }
+        if (categoryMapper.countBySource(id) > 0) {
+            throw new BusinessException("有专题栏目在调用这个栏目的内容，请先把那个专题栏目改成调用别的栏目，或者先删掉它");
+        }
         if (!category.isChild()) {
             schema.dropTable(category.getTableName());
             fieldMapper.deleteByCategory(id);
@@ -269,6 +282,7 @@ public class CategoryService {
         if (site.getDomain() == null) {
             throw new BusinessException("这个站点还没有域名，请先到「站点管理」给它填上域名");
         }
+        applySource(category);
         if (category.isChild()) {
             Category parent = require(category.getSiteId(), category.getParentId());
             templates.chooseChild(category, parent, site.getPrefix());
@@ -299,6 +313,7 @@ public class CategoryService {
         Category existing = require(category.getSiteId(), category.getId());
         category.setTypeCode(existing.getTypeCode());
         category.setParentId(existing.getParentId());
+        applySource(category);
         templates.choose(category, existing, site.getPrefix());
         String oldCode = existing.getCode();
         String newCode = category.getCode();
@@ -319,6 +334,42 @@ public class CategoryService {
     }
 
     /**
+     * 定下专题栏目调用哪个栏目的内容，结果写回 category.sourceCategoryId；不是专题栏目的一律记 0。
+     * 专题内容的网址是 /栏目/目录名/，和下级栏目的网址一个样子，所以专题栏目只能是大栏目、下面也不能有下级栏目。
+     * 表单交上来的是栏目编号；导入的包里只有英文代号（sourceCode），就按代号找。
+     * 没选、找不到、选的是单页或专题栏目，都报错
+     */
+    private void applySource(Category category) {
+        if (!builtInTypes.isSpecial(category.getTypeCode())) {
+            category.setSourceCategoryId(0);
+            return;
+        }
+        if (category.isChild()) {
+            throw new BusinessException("专题栏目只能是大栏目，不能放在别的栏目下面");
+        }
+        int siteId = category.getSiteId();
+        int sourceId = category.getSourceCategoryId();
+        if (sourceId == 0 && category.getSourceCode() != null && !category.getSourceCode().isBlank()) {
+            Integer found = categoryMapper.findIdByCode(siteId, category.getSourceCode().trim());
+            if (found == null) {
+                throw new BusinessException("专题要调用的栏目（" + category.getSourceCode().trim() + "）不存在");
+            }
+            sourceId = found;
+        }
+        if (sourceId == 0) {
+            throw new BusinessException("请选择专题调用哪个栏目的内容");
+        }
+        Category source = categoryMapper.findById(siteId, sourceId);
+        if (source == null) {
+            throw new BusinessException("选的调用栏目不存在，可能已被删除");
+        }
+        if (builtInTypes.isSinglePage(source.getTypeCode()) || builtInTypes.isSpecial(source.getTypeCode())) {
+            throw new BusinessException("调用栏目要选能发内容的栏目，不能是单页栏目或专题栏目");
+        }
+        category.setSourceCategoryId(sourceId);
+    }
+
+    /**
      * 检查上级栏目：只能两级，上级得是同站点的大栏目，大栏目不能是单页，下级栏目的类型要和上级一样。
      * 建好后不能换上级，这里只管新建
      */
@@ -335,6 +386,9 @@ public class CategoryService {
         }
         if (builtInTypes.isSinglePage(parent.getTypeCode())) {
             throw new BusinessException("「" + parent.getName() + "」是单页栏目，单页栏目不能有下级栏目");
+        }
+        if (builtInTypes.isSpecial(parent.getTypeCode())) {
+            throw new BusinessException("「" + parent.getName() + "」是专题栏目，专题栏目不能有下级栏目");
         }
         boolean singlePage = builtInTypes.isSinglePage(category.getTypeCode());
         if (category.getTypeCode() != null && !singlePage && !category.getTypeCode().equals(parent.getTypeCode())) {

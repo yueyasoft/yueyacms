@@ -15,21 +15,12 @@
         <div class="source-card-text">
             <h2>源码在 GitHub</h2>
             <p>全部源码和修改历史都在这里。想知道哪个功能是怎么做的，直接翻代码。</p>
-            <#if layout.githubUrl?has_content>
             <p class="source-url"><a href="${layout.githubUrl}" target="_blank" rel="noopener">${layout.githubUrl}</a></p>
-            </#if>
         </div>
-        <#if layout.githubUrl?has_content>
         <a class="btn btn-primary" href="${layout.githubUrl}" target="_blank" rel="noopener">
             去 GitHub 看源码
             <i class="icon icon-arrow-right"></i>
         </a>
-        <#else>
-        <span class="btn btn-primary btn-off">
-            去 GitHub 看源码
-            <i class="icon icon-arrow-right"></i>
-        </span>
-        </#if>
     </section>
 
     <section class="oss-block" id="xukezheng">

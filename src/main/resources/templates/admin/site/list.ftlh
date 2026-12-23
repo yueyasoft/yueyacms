@@ -4,6 +4,9 @@
 <div class="toolbar">
     <a class="layui-btn" href="${baseUrl}/new"><i class="layui-icon layui-icon-add-1"></i> 新增站点</a>
 </div>
+<#if httpsProblem??>
+<div class="alert alert-error">${httpsProblem}</div>
+</#if>
 <table lay-even class="layui-table">
     <thead>
         <tr>
@@ -27,8 +30,21 @@
             <td><span class="<#if item.enabled>layui-badge layui-bg-green<#else>layui-badge-rim</#if>">${item.enabled?then("启用", "停用")}</span></td>
             <td>
                 <#if item.domain??>
-                <#if httpsDomains?seq_contains(item.domain)><span class="layui-badge layui-bg-green">已开启</span><#else><span class="layui-badge-rim">没开启</span></#if>
-                <a class="layui-btn layui-btn-xs layui-btn-primary" href="${baseUrl}/${item.id}/https">证书</a>
+                <#if httpsExpireDays[item.domain]??>
+                <div><span class="layui-badge layui-bg-green">已开启</span> ${httpsExpireDays[item.domain]}</div>
+                <div class="table-actions">
+                    <form method="post" action="${baseUrl}/${item.id}/https/apply" data-confirm="确定重新申请证书吗？">
+                        <button type="submit" class="layui-btn layui-btn-xs layui-btn-primary">重新申请</button>
+                    </form>
+                    <form method="post" action="${baseUrl}/${item.id}/https/delete" data-confirm="确定关闭 https 吗？">
+                        <button type="submit" class="layui-btn layui-btn-xs layui-btn-danger">关闭</button>
+                    </form>
+                </div>
+                <#else>
+                <form method="post" action="${baseUrl}/${item.id}/https/apply">
+                    <button type="submit" class="layui-btn layui-btn-xs layui-btn-primary">申请证书</button>
+                </form>
+                </#if>
                 </#if>
             </td>
             <td>

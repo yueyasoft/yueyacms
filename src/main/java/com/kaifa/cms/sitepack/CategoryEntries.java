@@ -11,10 +11,24 @@ import com.kaifa.cms.content.type.BuiltInCategoryTypes;
 @Component
 public class CategoryEntries {
 
+    /** 导入时建栏目分几轮，见 stageOf */
+    public static final int STAGES = 3;
+
     private final BuiltInCategoryTypes builtInTypes;
 
     public CategoryEntries(BuiltInCategoryTypes builtInTypes) {
         this.builtInTypes = builtInTypes;
+    }
+
+    /**
+     * 导入时这个栏目排在第几轮建（从 0 开始）：先是大栏目，再是下级栏目（上级得先在），
+     * 最后是专题栏目（它调用的栏目得先在，调用的可以是下级栏目）
+     */
+    public int stageOf(SitePackage.CategoryEntry entry) {
+        if (builtInTypes.isSpecial(entry.getTypeCode())) {
+            return 2;
+        }
+        return entry.getParentCode() == null || entry.getParentCode().isEmpty() ? 0 : 1;
     }
 
     /** 栏目写成包里的记录。单页栏目没有内容模板，不写 */
@@ -32,12 +46,13 @@ public class CategoryEntries {
         entry.setPageSize(category.getPageSize());
         entry.setListTemplate(category.getListTemplate());
         entry.setDetailTemplate(builtInTypes.isSinglePage(category.getTypeCode()) ? null : category.getDetailTemplate());
+        entry.setSourceCode(builtInTypes.isSpecial(category.getTypeCode()) ? category.getSourceCode() : null);
         return entry;
     }
 
     /**
      * 包里的记录变成要建的栏目（还没存）。英文代号去掉前后空格；每页条数没填或填了 0，用默认的条数。
-     * 上级栏目、类型、表名由建栏目的地方另外定。
+     * 上级栏目、类型、表名由建栏目的地方另外定。专题栏目调用的栏目带的是英文代号，保存时再按代号找（见 CategoryService.applySource）。
      */
     public Category categoryOf(int siteId, SitePackage.CategoryEntry entry) {
         Category category = new Category();
@@ -52,6 +67,7 @@ public class CategoryEntries {
         category.setPageSize(entry.getPageSize() > 0 ? entry.getPageSize() : Category.DEFAULT_PAGE_SIZE);
         category.setListTemplate(emptyToNull(entry.getListTemplate()));
         category.setDetailTemplate(emptyToNull(entry.getDetailTemplate()));
+        category.setSourceCode(emptyToNull(entry.getSourceCode()));
         return category;
     }
 

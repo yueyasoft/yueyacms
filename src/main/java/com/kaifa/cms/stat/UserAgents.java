@@ -49,6 +49,11 @@ public final class UserAgents {
         return spiders;
     }
 
+    /** 认得出的搜索引擎蜘蛛都叫什么，一家一个名字，按上面的顺序 */
+    public static List<String> spiderNames() {
+        return SPIDERS.values().stream().distinct().toList();
+    }
+
     /** 是哪家搜索引擎的蜘蛛；不是蜘蛛返回 null */
     public static String spider(String userAgent) {
         String text = lower(userAgent);

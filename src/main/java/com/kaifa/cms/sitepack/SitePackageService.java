@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -251,9 +252,11 @@ public class SitePackageService {
     private void clearSite(Site site) {
         int siteId = site.getId();
         String prefix = site.getPrefix();
-        // 倒着删：下级栏目排在它的大栏目后面，先删下级，大栏目才删得掉
+        // 倒着删：下级栏目排在它的大栏目后面，先删下级，大栏目才删得掉。
+        // 专题栏目排到最前面先删：它调用着别的栏目，不先删掉，被调用的栏目删不了
         List<Category> existing = new ArrayList<>(categoryService.list(siteId));
         Collections.reverse(existing);
+        existing.sort(Comparator.comparing(category -> !categoryService.isSpecial(category)));
         for (Category category : existing) {
             // 数据表先删掉，栏目里有内容也能删
             siteData.dropTable(category.getTableName());
@@ -341,6 +344,24 @@ public class SitePackageService {
                         + "）包里没有，或者它自己也是下级栏目");
             }
         }
+        for (SitePackage.CategoryEntry entry : sitePackage.getCategories()) {
+            if (!categoryService.isSpecialType(entry.getTypeCode())) {
+                continue;
+            }
+            String label = "包里的专题栏目「" + entry.getName() + "」";
+            boolean hasChildren = sitePackage.getCategories().stream()
+                    .anyMatch(item -> entry.getCode().equals(item.getParentCode()));
+            if (entry.getParentCode() != null || hasChildren) {
+                throw new BusinessException(label + "只能是大栏目，下面也不能有下级栏目");
+            }
+            SitePackage.CategoryEntry source = sitePackage.getCategories().stream()
+                    .filter(item -> item.getCode().equals(entry.getSourceCode())).findFirst().orElse(null);
+            if (source == null || categoryService.isSinglePageType(source.getTypeCode())
+                    || categoryService.isSpecialType(source.getTypeCode())) {
+                throw new BusinessException(label + "调用的栏目（" + entry.getSourceCode()
+                        + "）包里没有，或者是单页栏目、专题栏目");
+            }
+        }
         for (String code : sitePackage.getContents().keySet()) {
             if (!codes.contains(code)) {
                 throw new BusinessException("包里有一份内容数据（content/" + code + ".json）找不到对应的栏目");
@@ -348,17 +369,17 @@ public class SitePackageService {
         }
     }
 
-    /** 照清单建栏目，先建大栏目再建下级栏目，模板用包里写的（文件已经放好），返回"包里的栏目编号 → 新建好的栏目" */
+    /** 照清单建栏目，先建大栏目再建下级栏目、最后建专题栏目，模板用包里写的（文件已经放好），返回"包里的栏目编号 → 新建好的栏目" */
     private Map<Integer, Category> createCategories(int siteId, SitePackage sitePackage) {
         Map<Integer, Category> categories = new HashMap<>();
         Map<String, Category> byCode = new HashMap<>();
-        for (boolean children : List.of(false, true)) {
+        for (int stage = 0; stage < CategoryEntries.STAGES; stage++) {
             for (SitePackage.CategoryEntry entry : sitePackage.getCategories()) {
-                if ((entry.getParentCode() != null) != children) {
+                if (categoryEntries.stageOf(entry) != stage) {
                     continue;
                 }
                 Category category = categoryEntries.categoryOf(siteId, entry);
-                if (children) {
+                if (entry.getParentCode() != null) {
                     category.setParentId(byCode.get(entry.getParentCode()).getId());
                 }
                 typeService.createCategory(category, entry.getTypeCode());

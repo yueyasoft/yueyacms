@@ -17,7 +17,6 @@ import com.kaifa.cms.content.file.UploadFileMapper;
 import com.kaifa.cms.content.item.Content;
 import com.kaifa.cms.content.item.ContentMapper;
 import com.kaifa.cms.content.tag.TagMapper;
-import com.kaifa.cms.stat.StatRecords;
 import com.kaifa.cms.stat.StatService;
 
 /**
@@ -74,13 +73,12 @@ public class DashboardService {
 
     /** 今日统计：今日浏览量、访客数、IP 数、新增内容数 */
     public TodayStats todayStats(int siteId) {
-        StatRecords.Row total = statService.report(siteId, StatService.Range.lastDays(1))
-                .get(StatService.TOTAL).get(0);
+        StatService.Totals total = statService.visitorTotals(siteId, StatService.Range.lastDays(1));
         long todayContent = 0;
         for (String table : contentTables(siteId)) {
             todayContent += contentMapper.countTodayCreated(table);
         }
-        return new TodayStats(total.pv, total.uv, total.ip, todayContent);
+        return new TodayStats(total.pv(), total.uv(), total.ip(), todayContent);
     }
 
     /** 这个站点还没审核的内容一共几条 */

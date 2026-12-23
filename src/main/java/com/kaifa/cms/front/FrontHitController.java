@@ -1,5 +1,7 @@
 package com.kaifa.cms.front;
 
+import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
@@ -8,6 +10,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import com.kaifa.cms.content.category.Category;
 import com.kaifa.cms.content.category.CategoryService;
 import com.kaifa.cms.content.view.ViewCounter;
@@ -20,9 +24,16 @@ import com.kaifa.cms.system.site.CurrentSite;
 @RestController
 public class FrontHitController {
 
+    /** 栏目在内存里记多久。后台改了栏目，最迟这么久以后计数这边就用上新的 */
+    private static final Duration CATEGORY_CACHE_TIME = Duration.ofSeconds(10);
+
     private final CurrentSite currentSite;
     private final CategoryService categoryService;
     private final ViewCounter viewCounter;
+    /** 站点编号 → 它的全部栏目。每打开一次内容页都要来计数，栏目记在内存里几秒钟，不用每次查数据库 */
+    private final Cache<Integer, List<Category>> categories = Caffeine.newBuilder()
+            .expireAfterWrite(CATEGORY_CACHE_TIME)
+            .build();
 
     public FrontHitController(CurrentSite currentSite, CategoryService categoryService, ViewCounter viewCounter) {
         this.currentSite = currentSite;
@@ -33,7 +44,7 @@ public class FrontHitController {
     /** 返回 {"views": 最新的浏览量}。栏目不存在、内容不存在或没发布，都当作不存在 */
     @PostMapping(FrontUrls.HIT_PATTERN)
     public Map<String, Long> hit(@PathVariable String code, @PathVariable long id) {
-        Category category = categoryService.frontFlat(currentSite.getId()).stream()
+        Category category = categories.get(currentSite.getId(), categoryService::frontFlat).stream()
                 .filter(item -> item.getCode().equals(code))
                 .findFirst()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));

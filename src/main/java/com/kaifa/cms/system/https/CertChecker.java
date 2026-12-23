@@ -20,7 +20,7 @@ import org.springframework.stereotype.Component;
 import com.kaifa.cms.common.BusinessException;
 
 /**
- * 检查上传的 https 证书能不能用：读得出来、私钥和证书是一对、没过期、是给这个域名的。
+ * 检查 https 证书能不能用：读得出来、私钥和证书是一对、没过期、是给这个域名的。
  * 读文件用的是服务器自带的读法（和它真正启用证书时用的一样），这里能读出来的，启用时就能读出来。
  * 认的是最常见的那种文本格式（PEM）：证书文件以 -----BEGIN CERTIFICATE----- 开头，
  * 私钥文件以 -----BEGIN PRIVATE KEY----- 或 -----BEGIN RSA PRIVATE KEY----- 开头，私钥不能带密码。
@@ -42,7 +42,7 @@ public class CertChecker {
             }
             return certificates.get(0);
         } catch (IOException | GeneralSecurityException | IllegalArgumentException e) {
-            throw new BusinessException("证书文件读不出来。请上传文本格式（PEM）的证书文件，"
+            throw new BusinessException("证书文件读不出来。要的是文本格式（PEM）的证书文件，"
                     + "一般叫 .pem 或 .crt，以 -----BEGIN CERTIFICATE----- 开头");
         }
     }
@@ -92,7 +92,7 @@ public class CertChecker {
             }
             return key;
         } catch (IOException | GeneralSecurityException | IllegalArgumentException e) {
-            throw new BusinessException("私钥文件读不出来。请上传文本格式（PEM）的私钥文件，一般叫 .key，"
+            throw new BusinessException("私钥文件读不出来。要的是文本格式（PEM）的私钥文件，一般叫 .key，"
                     + "而且不能带密码");
         }
     }

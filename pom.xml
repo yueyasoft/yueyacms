@@ -86,6 +86,25 @@
             <artifactId>hutool-captcha</artifactId>
             <version>${version.hutool}</version>
         </dependency>
+
+        <!-- 汉字转拼音：专题的目录名取关键词的拼音首字母 -->
+        <dependency>
+            <groupId>com.belerweb</groupId>
+            <artifactId>pinyin4j</artifactId>
+            <version>2.5.1</version>
+        </dependency>
+        <!-- 大文件上传：tus 断点续传协议的服务端，文件边传边写硬盘 -->
+        <dependency>
+            <groupId>me.desair.tus</groupId>
+            <artifactId>tus-java-server</artifactId>
+            <version>1.0.0-3.3</version>
+        </dependency>
+        <!-- 申请免费 https 证书：ACME 协议（Let's Encrypt）的客户端 -->
+        <dependency>
+            <groupId>org.shredzone.acme4j</groupId>
+            <artifactId>acme4j-client</artifactId>
+            <version>5.1.0</version>
+        </dependency>
     </dependencies>
 
     <repositories>

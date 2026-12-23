@@ -1,162 +1,104 @@
-/* 统计各页的样式：选时间范围的按钮、概况上的数字块、走势图、统计表。在 admin.css、shell.css 后面加载。
-   走势图的两种颜色检查过色弱也分得开；文字一律用正文的颜色，不用线的颜色 */
+/* 统计两页（真实访客、爬虫）的样式：上面的刷新一排、每块卡片的头、图表、爬虫卡片、表格。
+   在 admin.css、shell.css 后面加载。图上线和柱子的颜色用 ECharts 自带的那一套，这里只定横线、坐标轴、字的颜色 */
 
 :root {
-    --stat-pv: #257de0;
-    --stat-uv: #f47230;
     --stat-grid: #e7e7e7;
     --stat-axis: #c2c2c2;
     --stat-ink: #191919;
     --stat-ink-2: #666666;
 }
 
-/* ---------- 上面一排：时间范围 + 这段时间的合计 ---------- */
+/* ---------- 最上面一排：选日子、刷新 ---------- */
 
-.stat-head {
+.stat-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.stat-date {
+    width: 160px;
+}
+
+/* ---------- 每块卡片的头：左边标题，右边一排切换按钮 ---------- */
+
+.stat-card-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 16px;
+    gap: 10px;
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--shell-border);
 }
 
-/* 选时间范围的 Layui 选项卡：只用它的标题栏，下面那条线拉满，右边留给这段时间的总数 */
-.stat-ranges {
-    flex: 1;
-    margin: 0;
+/* 标题后面紧跟着选日子、切换按钮的，都靠左排 */
+.stat-card-head-left {
+    justify-content: flex-start;
 }
 
-.stat-summary {
-    font-size: 13px;
-    color: var(--shell-muted);
-}
-
-.stat-summary b {
-    margin: 0 2px;
+.stat-card-title {
+    font-size: 15px;
+    font-weight: bold;
     color: var(--color-text);
-}
-
-.stat-filter {
-    margin-bottom: 12px;
-}
-
-.stat-filter .layui-input-wrap {
-    width: 180px;
-}
-
-/* ---------- 概况：今天、昨天各一排数字 ---------- */
-
-.stat-tiles {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.stat-tiles-row {
-    flex: 1;
-}
-
-.stat-tiles + .stat-tiles {
-    margin-top: 14px;
-    padding-top: 14px;
-    border-top: 1px solid var(--shell-border);
-}
-
-.stat-tiles-name {
-    width: 44px;
-    flex: none;
-    font-weight: bold;
-    color: var(--shell-muted);
-}
-
-.stat-tile {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.stat-tile-value {
-    font-size: 24px;
-    font-weight: bold;
-    font-variant-numeric: tabular-nums;
-}
-
-.stat-tile-label {
-    font-size: 12px;
-    color: var(--shell-muted);
 }
 
 /* ---------- 走势图 ---------- */
 
 .stat-chart {
-    position: relative;
-    min-height: 300px;
+    height: 320px;
 }
 
-.stat-legend {
+/* ---------- 爬虫卡片：一种爬虫一张，点哪张看哪种 ---------- */
+
+.crawler-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.crawler-card {
     display: flex;
-    gap: 18px;
-    margin-bottom: 6px;
-    font-size: 13px;
-    color: var(--stat-ink-2);
-}
-
-.stat-legend-item {
-    display: inline-flex;
-    align-items: center;
+    flex-direction: column;
     gap: 6px;
-}
-
-/* 图例里的一小段线，颜色和图上的线一样 */
-.stat-key {
-    width: 16px;
-    height: 2px;
-    border-radius: 1px;
-}
-
-.stat-chart svg {
-    display: block;
-    width: 100%;
-    overflow: visible;
-}
-
-.stat-tip {
-    position: absolute;
-    z-index: 2;
-    min-width: 120px;
-    padding: 8px 10px;
-    font-size: 12px;
-    color: var(--stat-ink);
+    padding: 14px 16px;
+    text-align: left;
     background: #fff;
     border: 1px solid var(--shell-border);
     border-radius: 6px;
-    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
-    pointer-events: none;
+    cursor: pointer;
 }
 
-.stat-tip-day {
-    margin-bottom: 4px;
-    color: var(--stat-ink-2);
+.crawler-card:hover {
+    border-color: var(--color-primary);
 }
 
-.stat-tip-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
+.crawler-card-on {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 1px var(--color-primary);
 }
 
-.stat-tip-row b {
-    min-width: 36px;
+.crawler-card-name {
+    font-size: 13px;
+    color: var(--shell-muted);
+}
+
+.crawler-card-on .crawler-card-name {
+    color: var(--color-primary);
+}
+
+.crawler-card-count {
+    font-size: 24px;
+    font-weight: bold;
+    line-height: 1.2;
     font-variant-numeric: tabular-nums;
+    color: var(--color-text);
 }
 
-/* 走势图下面"看每天的数字"的 Layui 折叠面板 */
-.stat-days {
-    margin-top: 12px;
-}
-
-/* ---------- 统计表 ---------- */
+/* ---------- 表格 ---------- */
 
 .stat-table th,
 .stat-table td {
@@ -166,58 +108,69 @@
 
 .stat-num {
     text-align: right !important;
-    font-variant-numeric: tabular-nums;
-}
-
-/* 一页上几块统计表的列对齐：数字列、占比列定宽，名字那一列占剩下的 */
-.stat-block .stat-table {
-    table-layout: fixed;
-}
-
-.stat-block .stat-table th.stat-num {
-    width: 120px;
-}
-
-.stat-block .stat-table th.stat-share {
-    width: 240px;
-}
-
-.stat-share {
-    width: 200px;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
-}
-
-/* 占比的小横条：Layui 进度条，缩成一小段和百分比排在一行 */
-.stat-bar {
-    display: inline-block;
-    width: 110px;
-    margin-right: 8px;
-    vertical-align: middle;
-}
-
-.stat-bar .layui-progress-bar {
-    background-color: var(--stat-pv);
-}
-
-.stat-name {
-    max-width: 520px;
-    word-break: break-all;
-}
-
-.stat-sub {
-    font-size: 12px;
-    color: var(--shell-muted);
 }
 
 .stat-nowrap {
     white-space: nowrap;
 }
 
-/* 访问日志里的网址、来路：太长的一行放不下就省略，鼠标放上去看全的 */
+/* 网址、来路：直接显示全文，太长的自己折行 */
 .stat-url {
-    max-width: 280px;
+    max-width: 360px;
+    word-break: break-all;
+}
+
+/* 访问日志这张表：每列宽度固定，"页面"一列占剩下的；格子里每行放不下的截断成省略号 */
+.stat-log {
+    table-layout: fixed;
+}
+
+.stat-log th,
+.stat-log td {
+    box-sizing: border-box;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+}
+
+.stat-log-time {
+    width: 100px;
+}
+
+.stat-log-region,
+.stat-log-source,
+.stat-log-device {
+    width: 150px;
+}
+
+.stat-log-ip {
+    width: 140px;
+}
+
+/* 一格里下面那行小字（网址、运营商、年月日） */
+.stat-sub {
+    font-size: 12px;
+    color: var(--shell-muted);
+}
+
+/* UA 很长，直接显示全文，自己折行 */
+.stat-ua {
+    min-width: 260px;
+    max-width: 420px;
+    font-size: 12px;
+    word-break: break-all;
+    color: var(--stat-ink-2);
+}
+
+.stat-section + .stat-section {
+    margin-top: 16px;
+}
+
+.stat-section-title {
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--color-text);
 }

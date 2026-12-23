@@ -71,6 +71,7 @@ public class StatHitController {
         row.browser = UserAgents.browser(userAgent);
         row.os = UserAgents.os(userAgent);
         row.screen = SCREEN.matcher(screen).matches() ? screen : null;
+        row.userAgent = StatRecords.cut(userAgent, 500);
         return row;
     }
 }

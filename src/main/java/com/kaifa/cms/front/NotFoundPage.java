@@ -13,8 +13,7 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.View;
 
 import com.kaifa.cms.system.site.CurrentSite;
-import com.kaifa.cms.system.site.Site;
-import com.kaifa.cms.system.site.SiteService;
+import com.kaifa.cms.system.site.SiteCache;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
@@ -34,12 +33,12 @@ public class NotFoundPage implements ErrorViewResolver {
     private static final String[] OTHER_PATHS = { "/admin", "/api/", "/hit/" };
 
     private final CurrentSite currentSite;
-    private final SiteService siteService;
+    private final SiteCache siteCache;
     private final StaticStore store;
 
-    public NotFoundPage(CurrentSite currentSite, SiteService siteService, StaticStore store) {
+    public NotFoundPage(CurrentSite currentSite, SiteCache siteCache, StaticStore store) {
         this.currentSite = currentSite;
-        this.siteService = siteService;
+        this.siteCache = siteCache;
         this.store = store;
     }
 
@@ -51,8 +50,8 @@ public class NotFoundPage implements ErrorViewResolver {
                 || !isFrontPath(request.getAttribute(RequestDispatcher.ERROR_REQUEST_URI))) {
             return null;
         }
-        Site site = siteService.findEnabled(currentSite.getId());
-        Path file = site == null ? null : store.find(site.getPrefix(), FILE);
+        SiteCache.Entry site = siteCache.byId(currentSite.getId());
+        Path file = site == null || !site.enabled() ? null : store.find(site.prefix(), FILE);
         if (file == null) {
             return null;
         }

@@ -34,8 +34,10 @@ public class Content {
     private String title;
     /** 副标题，也就是很短的标题，可以不填。程序自带的页面不显示它，模板里想用的地方自己调用 */
     private String subtitle;
-    /** 关键词，可以不填 */
+    /** 关键词，可以不填（专题内容必须填：目录名和聚哪些内容都靠它） */
     private String keywords;
+    /** 专题内容的目录名：专题页的网址是 /专题栏目/目录名/。别的类型的内容没有，是 null */
+    private String folder;
     /** 描述：给搜索引擎看，列表里的简介也用它，可以不填 */
     private String description;
     /** 来源（转载时注明出处）和来源的网址，可以不填 */
@@ -105,6 +107,14 @@ public class Content {
 
     public void setKeywords(String keywords) {
         this.keywords = keywords;
+    }
+
+    public String getFolder() {
+        return folder;
+    }
+
+    public void setFolder(String folder) {
+        this.folder = folder;
     }
 
     public String getDescription() {

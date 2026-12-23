@@ -38,6 +38,11 @@ public class SiteView {
         return categories;
     }
 
+    /** 往共用的那几样里再放一样。只在 FrontPages 打开站点、还没开始拼页面时用 */
+    void share(String key, Object value) {
+        shared.put(key, value);
+    }
+
     /** 给一个页面准备一份新的数据，里面先放好共用的那几样，页面自己的东西再往里加 */
     Map<String, Object> model() {
         return new HashMap<>(shared);

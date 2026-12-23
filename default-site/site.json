@@ -18,6 +18,7 @@
     "pageSize" : 20,
     "parentCode" : null,
     "sort" : 1,
+    "sourceCode" : null,
     "title" : "功能介绍",
     "typeCode" : "page",
     "visible" : true
@@ -32,6 +33,7 @@
     "pageSize" : 20,
     "parentCode" : null,
     "sort" : 2,
+    "sourceCode" : null,
     "title" : "下载",
     "typeCode" : "page",
     "visible" : true
@@ -46,6 +48,7 @@
     "pageSize" : 20,
     "parentCode" : null,
     "sort" : 3,
+    "sourceCode" : null,
     "title" : "安装教程",
     "typeCode" : "page",
     "visible" : true
@@ -60,6 +63,7 @@
     "pageSize" : 20,
     "parentCode" : null,
     "sort" : 4,
+    "sourceCode" : null,
     "title" : "标签调用",
     "typeCode" : "page",
     "visible" : true
@@ -74,6 +78,7 @@
     "pageSize" : 20,
     "parentCode" : null,
     "sort" : 5,
+    "sourceCode" : null,
     "title" : "更新动态",
     "typeCode" : "article",
     "visible" : true
@@ -88,6 +93,7 @@
     "pageSize" : 10,
     "parentCode" : "dongtai",
     "sort" : 0,
+    "sourceCode" : null,
     "title" : null,
     "typeCode" : "article",
     "visible" : true
@@ -102,36 +108,9 @@
     "pageSize" : 20,
     "parentCode" : null,
     "sort" : 6,
+    "sourceCode" : null,
     "title" : "开源说明",
     "typeCode" : "page",
-    "visible" : true
-  }, {
-    "code" : "chanpin",
-    "description" : null,
-    "detailTemplate" : "detail_product_chanpin.ftlh",
-    "id" : 7,
-    "keywords" : null,
-    "listTemplate" : "list_chanpin.ftlh",
-    "name" : "产品中心",
-    "pageSize" : 12,
-    "parentCode" : null,
-    "sort" : 20,
-    "title" : null,
-    "typeCode" : "product",
-    "visible" : true
-  }, {
-    "code" : "ruanjian",
-    "description" : null,
-    "detailTemplate" : "detail_software_ruanjian.ftlh",
-    "id" : 8,
-    "keywords" : null,
-    "listTemplate" : "list_ruanjian.ftlh",
-    "name" : "软件下载",
-    "pageSize" : 10,
-    "parentCode" : null,
-    "sort" : 21,
-    "title" : null,
-    "typeCode" : "software",
     "visible" : true
   } ]
 }

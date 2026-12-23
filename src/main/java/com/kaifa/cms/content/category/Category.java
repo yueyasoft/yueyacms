@@ -47,6 +47,13 @@ public class Category {
      */
     private String listTemplate;
     private String detailTemplate;
+    /** 专题栏目调用哪个栏目的内容（栏目编号），别的类型的栏目是 0。选的是大栏目时连它的下级栏目一起调用 */
+    private int sourceCategoryId;
+    /**
+     * 调用栏目的英文代号。从数据库读栏目时一起带出来，没有是 null。
+     * 导入栏目包、整站包时包里只有代号：保存栏目时 sourceCategoryId 是 0 而这里有值，就按代号去找
+     */
+    private String sourceCode;
 
     public Integer getId() {
         return id;
@@ -210,5 +217,21 @@ public class Category {
 
     public void setDetailTemplate(String detailTemplate) {
         this.detailTemplate = detailTemplate;
+    }
+
+    public int getSourceCategoryId() {
+        return sourceCategoryId;
+    }
+
+    public void setSourceCategoryId(int sourceCategoryId) {
+        this.sourceCategoryId = sourceCategoryId;
+    }
+
+    public String getSourceCode() {
+        return sourceCode;
+    }
+
+    public void setSourceCode(String sourceCode) {
+        this.sourceCode = sourceCode;
     }
 }

@@ -3,11 +3,15 @@
      icons.css 是图标，layout.css 是页头页脚，components.css 是卡片截图框这些，页面自己的样式由 page 的 css 参数带进来。
 
      ====== 下面几行是全站共用的内容，以后只改这里 ======
-     githubUrl   源码地址。现在是空的：页面上显示"GitHub 即将开放"，填上以后变成能点的链接
-     downloadUrl 安装包的下载地址。现在是空的：下载页显示"安装包即将发布"，填上以后变成下载按钮
+     githubUrl   源码地址，页头、页脚、首页、开源声明、更新记录、使用教程里的 GitHub 链接都用它
+     downloadUrl 安装包的下载地址，下载页的"下载安装包"按钮用它
+     email       联系邮箱，页脚和使用教程里显示
+     icpNo       备案号，页脚最下面显示，点了打开工信部备案查询网站
      version、releaseDate、fileSize、system 是下载页上的版本信息 -->
-<#assign githubUrl = "">
-<#assign downloadUrl = "">
+<#assign githubUrl = "http://baidu.com">
+<#assign downloadUrl = "http://baidu.com">
+<#assign email = "1614774270@qq.com">
+<#assign icpNo = "某ICP备00000000号">
 <#assign version = "1.0.0">
 <#assign releaseDate = "2026-12-10">
 <#assign fileSize = "约 80 MB">
@@ -61,13 +65,9 @@
 </html>
 </#macro>
 
-<#-- GitHub 按钮：填了地址是链接，没填是一块点不动的灰按钮 -->
+<#-- GitHub 按钮 -->
 <#macro github style="">
-<#if githubUrl?has_content>
 <a class="btn ${style}" href="${githubUrl}" target="_blank" rel="noopener"><i class="icon icon-github"></i>GitHub 源码</a>
-<#else>
-<span class="btn ${style} btn-off"><i class="icon icon-github"></i>GitHub 即将开放</span>
-</#if>
 </#macro>
 
 <#-- 一张文章卡片：上面缩略图，下面标题（最多两行，多出来的用省略号）。没传缩略图的显示一块浅色底。

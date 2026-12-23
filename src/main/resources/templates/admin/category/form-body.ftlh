@@ -32,7 +32,7 @@
         <label class="form-label" for="typeCode">栏目类型</label>
         <select class="layui-select" id="typeCode" name="typeCode" lay-filter="categoryType" required>
             <#list types as type>
-            <option value="${type.code}"<#if type.code == chosenType> selected</#if><#if (singleTypeCodes![])?seq_contains(type.code)> data-single="1"</#if>>${type.name}</option>
+            <option value="${type.code}"<#if type.code == chosenType> selected</#if><#if (singleTypeCodes![])?seq_contains(type.code)> data-single="1"</#if><#if type.code == specialTypeCode> data-special="1"</#if>>${type.name}</option>
             </#list>
         </select>
     </div>
@@ -49,6 +49,18 @@
         <div>${typeName}</div>
     </div>
     </#if>
+    </#if>
+    <#-- 专题栏目才有：调用哪个栏目的内容。新建时随选的栏目类型显示或收起（见 category-form.js） -->
+    <#if !editing || (special!false)>
+    <div class="form-row" data-role="source-row">
+        <label class="form-label" for="sourceCategoryId">调用栏目</label>
+        <select class="layui-select" id="sourceCategoryId" name="sourceCategoryId" lay-search>
+            <option value="0">请选择</option>
+            <#list sourceOptions![] as source>
+            <option value="${source.id?c}"<#if category.sourceCategoryId == source.id> selected</#if>>${source.name}（/${source.path}/）</option>
+            </#list>
+        </select>
+    </div>
     </#if>
     <div class="form-row">
         <label class="form-label" for="code">网址名称</label>

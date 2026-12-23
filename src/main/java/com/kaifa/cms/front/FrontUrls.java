@@ -10,7 +10,8 @@ import com.kaifa.cms.content.tag.Tag;
 /**
  * 前台的网址规则，全程序只写在这一个文件里：
  * 首页 /，栏目页 /栏目英文代号/，下级栏目的栏目页 /大栏目英文代号/下级栏目英文代号/，
- * 内容页 /大栏目英文代号/内容编号.html（下级栏目的内容也放在大栏目下），标签页 /tag/标签编号/，
+ * 内容页 /大栏目英文代号/内容编号.html（下级栏目的内容也放在大栏目下），
+ * 专题页 /专题栏目英文代号/专题的目录名/（专题栏目里的内容不按编号，按目录名，例如 /zhuanti/hpjy/），标签页 /tag/标签编号/，
  * 栏目页和标签页的第 2 页起是在后面接 index_页码.html，
  * 上传的图片和附件 /upload/年月/文件名，站点的样式 /theme/front.css，前台的脚本 /assets/front/文件名，
  * 浏览量计数 /hit/栏目英文代号/内容编号，访问统计脚本报回来的地址 /stat/hit，站内搜索 /search，
@@ -111,8 +112,17 @@ public class FrontUrls {
         return category(category.getPath());
     }
 
+    /** 一条内容的页面：专题内容（有目录名）是专题页，别的是内容页 */
     public String content(Content content) {
+        if (content.getFolder() != null) {
+            return specialOf(content.getContentFolder(), content.getFolder());
+        }
         return contentOf(content.getContentFolder(), content.getId());
+    }
+
+    /** 专题页。folder 是专题栏目的英文代号，name 是这个专题的目录名 */
+    public String specialOf(String folder, String name) {
+        return "/" + folder + "/" + name + "/";
     }
 
     /** 内容页。folder 是内容页所在的文件夹，也就是大栏目的英文代号（category.contentFolder） */

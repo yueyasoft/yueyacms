@@ -34,60 +34,10 @@ public final class StatRecords {
         public String spider;
         public String userAgent;
         public String referer;
-        /** 只在列表里用：看着像浏览器、前后不久同一个 IP 的统计脚本也报回来了，就是真人 */
-        public boolean visitor;
-
-        /** 以下给页面模板用（模板只认 getXxx） */
-        public String getTime() {
-            return createdAt == null ? "" : createdAt.format(TIME);
-        }
-
-        public String getIp() {
-            return ip;
-        }
-
-        public String getRegion() {
-            return region;
-        }
-
-        public String getIsp() {
-            return isp;
-        }
-
-        public String getMethod() {
-            return method;
-        }
-
-        public String getUrl() {
-            return url;
-        }
-
-        public int getStatus() {
-            return status;
-        }
-
-        public String getKind() {
-            return kind;
-        }
-
-        public String getSpider() {
-            return spider;
-        }
-
-        public String getUserAgent() {
-            return userAgent;
-        }
-
-        public String getReferer() {
-            return referer;
-        }
-
-        public boolean isVisitor() {
-            return visitor;
-        }
     }
 
-    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    /** 页面上时间的写法 */
+    public static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     /** 访客记录的一行：页面上的统计脚本报回来的一次真实访问 */
     public static class Visit {
@@ -108,6 +58,15 @@ public final class StatRecords {
         public String browser;
         public String os;
         public String screen;
+        public String userAgent;
+    }
+
+    /** 真实访客一段时间里的几个总数：浏览量、访客数、IP 数、新访客数 */
+    public static class DayTotal {
+        public long pv;
+        public long uv;
+        public long ip;
+        public long newUv;
     }
 
     /**
@@ -132,27 +91,6 @@ public final class StatRecords {
             this.pv = pv;
             this.uv = uv;
             this.ip = ip;
-        }
-
-        /** 给页面模板用 */
-        public String getName() {
-            return name;
-        }
-
-        public String getLabel() {
-            return label;
-        }
-
-        public long getPv() {
-            return pv;
-        }
-
-        public long getUv() {
-            return uv;
-        }
-
-        public long getIp() {
-            return ip;
         }
     }
 }

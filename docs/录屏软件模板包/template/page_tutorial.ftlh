@@ -238,11 +238,7 @@
                     <summary>有问题或建议，去哪里说？<i class="icon icon-chevron-down"></i></summary>
                     <div class="faq-answer">
                         <p>
-                            <#if layout.githubUrl?has_content>
-                            可以到 <a href="${layout.githubUrl}/issues" target="_blank" rel="noopener">GitHub</a> 上提出来，也可以直接联系我们：123456，微信号：未知。
-                            <#else>
-                            可以直接联系我们：123456，微信号：未知。
-                            </#if>
+                            可以到 <a href="${layout.githubUrl}" target="_blank" rel="noopener">GitHub</a> 上提出来，也可以发邮件给我们：<a href="mailto:${layout.email}">${layout.email}</a>。
                         </p>
                     </div>
                 </details>

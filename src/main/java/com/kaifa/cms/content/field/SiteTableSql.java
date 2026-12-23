@@ -25,6 +25,19 @@ public final class SiteTableSql {
     private static final String ACCESS_LOG_SUFFIX = "__access_log";
     private static final String VISIT_SUFFIX = "__visit";
     private static final String STAT_DAILY_SUFFIX = "__stat_daily";
+    /** 访问日志表上"哪家蜘蛛 + 时间"的索引，只看某一家蜘蛛的日志时用 */
+    public static final String ACCESS_SPIDER_INDEX = "idx_spider";
+    /** 访客记录表上"时间、访客、IP、是不是第一次来"的索引，算某一天的总数、各钟点的数时只读它 */
+    public static final String VISIT_DAY_INDEX = "idx_day";
+    /** 访客记录表上以前只有时间的索引，有了上面那个就不要了 */
+    public static final String VISIT_TIME_INDEX = "idx_time";
+    private static final String VISIT_DAY_INDEX_COLUMNS = "(`created_at`, `visitor_id`, `ip`, `new_visitor`)";
+    /** 每日汇总表上"给人看的另一个说法"那一列 */
+    public static final String STAT_LABEL_COLUMN = "label";
+    private static final String STAT_LABEL_DEFINITION =
+            "VARCHAR(200) DEFAULT NULL COMMENT '给人看的另一个说法（受访页面的标题）'";
+    /** 访客记录表上"浏览器的身份标识"那一列 */
+    public static final String VISIT_USER_AGENT_COLUMN = "user_agent";
 
     private SiteTableSql() {
     }
@@ -106,8 +119,15 @@ public final class SiteTableSql {
                 + " PRIMARY KEY (`id`),"
                 + " KEY `idx_time` (`created_at`),"
                 + " KEY `idx_kind` (`kind`, `created_at`),"
+                + " KEY `" + ACCESS_SPIDER_INDEX + "` (`spider`, `created_at`),"
                 + " KEY `idx_ip` (`ip`, `created_at`)"
                 + ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='访问日志'";
+    }
+
+    /** 给已有的访问日志表补上"哪家蜘蛛 + 时间"的索引 */
+    public static String addAccessSpiderIndex(String table) {
+        return "ALTER TABLE `" + TableSql.table(table) + "` ADD INDEX `" + ACCESS_SPIDER_INDEX
+                + "` (`spider`, `created_at`)";
     }
 
     /**
@@ -134,22 +154,47 @@ public final class SiteTableSql {
                 + "`browser` VARCHAR(30) DEFAULT NULL COMMENT '浏览器',"
                 + "`os` VARCHAR(30) DEFAULT NULL COMMENT '操作系统',"
                 + "`screen` VARCHAR(20) DEFAULT NULL COMMENT '屏幕大小',"
+                + "`" + VISIT_USER_AGENT_COLUMN + "` VARCHAR(500) DEFAULT NULL COMMENT '浏览器的身份标识',"
                 + " PRIMARY KEY (`id`),"
-                + " KEY `idx_time` (`created_at`),"
+                + " KEY `" + VISIT_DAY_INDEX + "` " + VISIT_DAY_INDEX_COLUMNS + ","
                 + " KEY `idx_ip` (`ip`, `created_at`)"
                 + ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='访客记录'";
+    }
+
+    /** 给已有的访客记录表补上"时间、访客、IP、是不是第一次来"的索引 */
+    public static String addVisitDayIndex(String table) {
+        return "ALTER TABLE `" + TableSql.table(table) + "` ADD INDEX `" + VISIT_DAY_INDEX + "` "
+                + VISIT_DAY_INDEX_COLUMNS;
+    }
+
+    /** 去掉已有的访客记录表上只有时间的那个索引 */
+    public static String dropVisitTimeIndex(String table) {
+        return "ALTER TABLE `" + TableSql.table(table) + "` DROP INDEX `" + VISIT_TIME_INDEX + "`";
+    }
+
+    /** 给已有的每日汇总表补上"给人看的另一个说法"那一列 */
+    public static String addStatLabel(String table) {
+        return "ALTER TABLE `" + TableSql.table(table) + "` ADD COLUMN `" + STAT_LABEL_COLUMN + "` "
+                + STAT_LABEL_DEFINITION + " AFTER `name`";
+    }
+
+    /** 给已有的访客记录表补上"浏览器的身份标识"那一列 */
+    public static String addVisitUserAgent(String table) {
+        return "ALTER TABLE `" + TableSql.table(table) + "` ADD COLUMN `" + VISIT_USER_AGENT_COLUMN
+                + "` VARCHAR(500) DEFAULT NULL COMMENT '浏览器的身份标识'";
     }
 
     /**
      * 每日汇总表：每天把前一天的访问日志、访客记录算成这里的几十行，永久保留。
      * item 是哪一项（total 总数、spider 蜘蛛、source 来源……），name 是这一项里的哪一个（百度、广东省……），
-     * pv 次数，uv 访客数，ip IP 数
+     * label 是给人看的另一个说法（受访页面的标题，别的项没有），pv 次数，uv 访客数，ip IP 数
      */
     private static String createStatDaily(String table) {
         return "CREATE TABLE IF NOT EXISTS `" + TableSql.table(table) + "` ("
                 + "`stat_date` DATE NOT NULL COMMENT '哪一天',"
                 + "`item` VARCHAR(20) NOT NULL COMMENT '哪一项',"
                 + "`name` VARCHAR(255) NOT NULL DEFAULT '' COMMENT '这一项里的哪一个',"
+                + "`" + STAT_LABEL_COLUMN + "` " + STAT_LABEL_DEFINITION + ","
                 + "`pv` BIGINT NOT NULL DEFAULT 0 COMMENT '次数',"
                 + "`uv` BIGINT NOT NULL DEFAULT 0 COMMENT '访客数',"
                 + "`ip` BIGINT NOT NULL DEFAULT 0 COMMENT 'IP 数',"

@@ -214,14 +214,14 @@ public class CategoryPackageService {
         int updated = 0;
         int skipped = 0;
         List<String> errors = new ArrayList<>();
-        // 先导大栏目再导下级栏目：下级栏目要挂到上级下面，上级得先在
-        for (boolean children : List.of(false, true)) {
+        // 先导大栏目再导下级栏目、最后导专题栏目：下级栏目要挂到上级下面，专题要调用的栏目也得先在
+        for (int stage = 0; stage < CategoryEntries.STAGES; stage++) {
             for (int i = 0; i < plan.categories().size(); i++) {
                 CategoryRow row = plan.categories().get(i);
-                if ((row.parentCode() != null) != children) {
+                SitePackage.CategoryEntry entry = pack.getCategories().get(i);
+                if (categoryEntries.stageOf(entry) != stage) {
                     continue;
                 }
-                SitePackage.CategoryEntry entry = pack.getCategories().get(i);
                 boolean overwrite = row.action() == CategoryAction.EXISTS && overwriteCodes.contains(row.code());
                 if (row.action() == CategoryAction.TYPE_MISMATCH
                         || row.action() == CategoryAction.EXISTS && !overwrite) {

@@ -12,6 +12,7 @@ import jakarta.servlet.http.HttpServletRequest;
  * 当前正在操作的是哪个站点。全程序都从这里取，别处不自己判断。
  * 前台、后台都只看一样：访问用的域名或 IP 是哪个站点填的，就是哪个站点；
  * 不是哪个站点填过的（包括直接用 IP、别人解析过来的域名），就是默认站点，和宝塔、IIS 的默认站点一样。
+ * 域名和站点的对应记在内存里（SiteCache），这里不查数据库。
  */
 @Component
 public class CurrentSite {
@@ -21,10 +22,10 @@ public class CurrentSite {
     /** 一个默认站点都没有时（正常不会发生：默认站点不能删）返回的编号 */
     private static final int NO_SITE_ID = 0;
 
-    private final SiteMapper siteMapper;
+    private final SiteCache siteCache;
 
-    public CurrentSite(SiteMapper siteMapper) {
-        this.siteMapper = siteMapper;
+    public CurrentSite(SiteCache siteCache) {
+        this.siteCache = siteCache;
     }
 
     public int getId() {
@@ -43,13 +44,13 @@ public class CurrentSite {
 
     private int domainSiteId(HttpServletRequest request) {
         String domain = request.getServerName() == null ? "" : request.getServerName().toLowerCase(Locale.ROOT);
-        Integer siteId = siteMapper.findSiteIdByDomain(domain);
-        return siteId == null ? defaultSiteId() : siteId;
+        SiteCache.Entry site = siteCache.byDomain(domain);
+        return site == null ? NO_SITE_ID : site.id();
     }
 
     private int defaultSiteId() {
-        Integer id = siteMapper.findDefaultId();
-        return id == null ? NO_SITE_ID : id;
+        SiteCache.Entry site = siteCache.defaultSite();
+        return site == null ? NO_SITE_ID : site.id();
     }
 
     private HttpServletRequest currentRequest() {

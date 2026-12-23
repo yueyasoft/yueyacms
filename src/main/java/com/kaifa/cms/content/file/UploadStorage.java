@@ -1,5 +1,6 @@
 package com.kaifa.cms.content.file;
 
+import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -43,11 +44,22 @@ public class UploadStorage {
 
     /** 把文件内容存进这个站点当月的文件夹，名字由程序随机生成，返回它的网址（以 /upload/ 开头） */
     public String save(int siteId, byte[] data, String extension) {
-        String folder = LocalDate.now().format(MONTH_FOLDER);
-        String fileName = UUID.randomUUID().toString().replace("-", "") + "." + extension;
-        String path = URL_PREFIX + folder + "/" + fileName;
+        String path = newPath(extension);
         store.write(siteFolder(siteId), FrontUrls.fileOf(path), data);
         return path;
+    }
+
+    /** 同上，内容一路读一路存，不整个放进内存。大文件用 */
+    public String save(int siteId, InputStream data, String extension) {
+        String path = newPath(extension);
+        store.write(siteFolder(siteId), FrontUrls.fileOf(path), data);
+        return path;
+    }
+
+    private String newPath(String extension) {
+        String folder = LocalDate.now().format(MONTH_FOLDER);
+        String fileName = UUID.randomUUID().toString().replace("-", "") + "." + extension;
+        return URL_PREFIX + folder + "/" + fileName;
     }
 
     /** 从一段文字（比如正文）里找出所有本程序存下的文件（图片和附件）的网址，不重复 */

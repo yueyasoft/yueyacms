@@ -12,6 +12,8 @@ public class ContentRef {
     private long contentId;
     private LocalDateTime publishAt;
     private long views;
+    /** 专题内容的目录名，只有生成网站地图的查询会带出来；别的类型的内容是 null */
+    private String folder;
 
     public int getCategoryId() {
         return categoryId;
@@ -35,6 +37,14 @@ public class ContentRef {
 
     public void setPublishAt(LocalDateTime publishAt) {
         this.publishAt = publishAt;
+    }
+
+    public String getFolder() {
+        return folder;
+    }
+
+    public void setFolder(String folder) {
+        this.folder = folder;
     }
 
     public long getViews() {

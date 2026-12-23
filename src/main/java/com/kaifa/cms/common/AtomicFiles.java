@@ -1,6 +1,7 @@
 package com.kaifa.cms.common;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -27,12 +28,25 @@ public final class AtomicFiles {
     }
 
     public static void write(Path target, byte[] data) throws IOException {
+        write(target, temp -> Files.write(temp, data));
+    }
+
+    /** 把 data 里的内容一路读一路写进文件，内容不整个放进内存。大文件用 */
+    public static void write(Path target, InputStream data) throws IOException {
+        write(target, temp -> Files.copy(data, temp, StandardCopyOption.REPLACE_EXISTING));
+    }
+
+    private interface TempWriter {
+        void writeTo(Path temp) throws IOException;
+    }
+
+    private static void write(Path target, TempWriter writer) throws IOException {
         Path file = target.toAbsolutePath().normalize();
         Path folder = file.getParent();
         Files.createDirectories(folder);
         Path temp = Files.createTempFile(folder, "." + file.getFileName(), ".tmp");
         try {
-            Files.write(temp, data);
+            writer.writeTo(temp);
             synchronized (LOCKS[Math.floorMod(file.hashCode(), LOCK_COUNT)]) {
                 Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             }

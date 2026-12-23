@@ -2,7 +2,10 @@
      previous、next 是上一篇、下一篇。页面靠后的"最新文章"由公共外框（layout.ftlh）显示，正在看的这一篇不在里面 -->
 <#import "layout.ftlh" as layout>
 <#import "/common/content-extra.ftlh" as extra>
-<@layout.page title=content.title keywords=content.keywords!"" description=content.description!"" activeId=category.id>
+<#-- 关键词没填就用文章的标签，描述没填就取正文前 100 个字 -->
+<#assign pageKeywords = content.keywords?has_content?then(content.keywords, tags?map(tag -> tag.name)?join(","))>
+<#assign pageDescription = content.description?has_content?then(content.description, layout.plainText(content.fields.body!""))>
+<@layout.page title=content.title keywords=pageKeywords description=pageDescription activeId=category.id>
 <div class="container post-layout">
 <article class="post-page">
     <header class="post-head">

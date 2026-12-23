@@ -21,6 +21,7 @@ import com.kaifa.cms.admin.menu.AdminMenu;
 import com.kaifa.cms.admin.menu.MenuService;
 import com.kaifa.cms.common.BusinessException;
 import com.kaifa.cms.common.PageResult;
+import com.kaifa.cms.content.type.BuiltInCategoryTypes;
 import com.kaifa.cms.content.type.CategoryTypeDefinition;
 import com.kaifa.cms.content.type.CategoryTypeService;
 import com.kaifa.cms.generate.StaticGenerator;
@@ -150,6 +151,7 @@ public class CategoryController {
             @RequestParam(defaultValue = "" + Category.DEFAULT_PAGE_SIZE) int pageSize,
             @RequestParam(defaultValue = "") String typeCode,
             @RequestParam(defaultValue = "0") int parentId,
+            @RequestParam(defaultValue = "0") int sourceCategoryId,
             @RequestParam(required = false) String listTemplate,
             @RequestParam(required = false) String detailTemplate,
             @RequestParam(defaultValue = "") String keyword,
@@ -171,6 +173,8 @@ public class CategoryController {
         category.setPageSize(pageSize);
         // 上级栏目只在新建时选，建好后不能换
         category.setParentId(id == null ? Math.max(0, parentId) : 0);
+        // 专题栏目调用哪个栏目的内容；别的类型的栏目交上来也不认（保存时记成 0）
+        category.setSourceCategoryId(Math.max(0, sourceCategoryId));
         // 没有模板管理权限的人表单里没有选模板这一项，交上来的也不认：新建时单独建一套，修改时不动
         boolean canPick = canEditTemplate(menus);
         category.setListTemplate(canPick ? listTemplate : null);
@@ -266,10 +270,15 @@ public class CategoryController {
         model.addAttribute("keyword", keyword);
         model.addAttribute("page", page);
         model.addAttribute("size", size);
+        // 专题栏目要选调用哪个栏目的内容：能发内容的栏目都能选（单页、专题不行）
+        model.addAttribute("sourceOptions", categoryService.list(currentSite.getId()).stream()
+                .filter(item -> !categoryService.isSinglePage(item) && !categoryService.isSpecial(item)).toList());
+        model.addAttribute("specialTypeCode", BuiltInCategoryTypes.SPECIAL_CODE);
         if (category.getId() == null) {
-            // 新建时可以选上级栏目：只有不是单页的大栏目能当上级
+            // 新建时可以选上级栏目：只有不是单页、不是专题的大栏目能当上级
             model.addAttribute("parentOptions", categoryService.list(currentSite.getId()).stream()
-                    .filter(item -> !item.isChild() && !categoryService.isSinglePage(item)).toList());
+                    .filter(item -> !item.isChild() && !categoryService.isSinglePage(item)
+                            && !categoryService.isSpecial(item)).toList());
             // 新建栏目时要选栏目类型；保存出错重新显示表单时，刚才选的那个保持选中
             model.addAttribute("types", typeService.types());
             if (!model.containsAttribute("chosenType")) {
@@ -279,6 +288,10 @@ public class CategoryController {
             // 修改栏目时只把类型显示出来，不能换
             Category saved = categoryService.find(currentSite.getId(), category.getId());
             String typeName = saved == null ? null : typeService.typeName(saved.getTypeCode());
+            model.addAttribute("special", saved != null && categoryService.isSpecial(saved));
+            if (saved != null && category.getSourceCategoryId() == 0) {
+                category.setSourceCategoryId(saved.getSourceCategoryId());
+            }
             if (typeName != null) {
                 model.addAttribute("typeName", typeName);
             }

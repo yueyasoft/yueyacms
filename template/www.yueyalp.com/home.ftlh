@@ -2,7 +2,7 @@
      下面是"点击缩放"的左右对比，再下面是一排功能卡片，点进去看功能介绍。
      视频是后台「文件管理」里的附件，图片在站点的 theme/img 文件夹。 -->
 <#import "layout.ftlh" as layout>
-<@layout.page keywords=site.keywords!"" description=site.description!"" activeId=0 css="home.css" friendLinks=true>
+<@layout.page title=site.title!"" keywords=site.keywords!"" description=site.description!"" activeId=0 css="home.css" friendLinks=true>
 <section class="hero">
     <div class="container hero-inner">
         <div class="hero-text">

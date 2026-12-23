@@ -153,6 +153,7 @@ public class ContentController {
             @RequestParam(defaultValue = "") String author,
             @RequestParam(defaultValue = "") String subtitle,
             @RequestParam(defaultValue = "") String keywords,
+            @RequestParam(defaultValue = "") String folder,
             @RequestParam(defaultValue = "") String description,
             @RequestParam(defaultValue = "") String source,
             @RequestParam(defaultValue = "") String sourceUrl,
@@ -172,6 +173,7 @@ public class ContentController {
         content.setAuthor(author);
         content.setSubtitle(subtitle);
         content.setKeywords(keywords);
+        content.setFolder(folder);
         content.setDescription(description);
         content.setSource(source);
         content.setSourceUrl(sourceUrl);
@@ -381,8 +383,11 @@ public class ContentController {
         regenerate(to, redirect);
     }
 
-    /** 能移到哪些栏目：同一个站点里和它同类型的其他栏目 */
+    /** 能移到哪些栏目：同一个站点里和它同类型的其他栏目。专题不能移动（目录名在各自的栏目里排的重） */
     private List<Category> moveTargets(Category category) {
+        if (categoryService.isSpecial(category)) {
+            return List.of();
+        }
         return categoryService.list(currentSite.getId()).stream()
                 .filter(item -> !item.getId().equals(category.getId()))
                 .filter(item -> item.getTypeCode() != null && item.getTypeCode().equals(category.getTypeCode()))
@@ -538,6 +543,7 @@ public class ContentController {
         model.addAttribute("fields", fields);
         model.addAttribute("fieldTexts", fieldTexts);
         model.addAttribute("tagText", tagText);
+        model.addAttribute("special", categoryService.isSpecial(category));
         return FORM_VIEW;
     }
 }

@@ -10,18 +10,14 @@
             <#list nav as item>
             <a<#if item.id == activeId> class="is-active" aria-current="page"</#if> href="${rc.contextPath}${urls.category(item.code)}">${item.name}</a>
             </#list>
-            <#-- 源码地址在公共外框（layout.ftlh）最上面填；没填这一项就不出现 -->
-            <#if githubUrl?has_content>
+            <#-- 源码地址在公共外框（layout.ftlh）最上面填 -->
             <a class="nav-source" href="${githubUrl}" target="_blank" rel="noopener"><i class="icon icon-github"></i>GitHub 源码</a>
-            </#if>
         </nav>
         <div class="header-actions">
-            <#if githubUrl?has_content>
             <a class="header-source" href="${githubUrl}" target="_blank" rel="noopener">
                 <i class="icon icon-github"></i>
                 <span>源码</span>
             </a>
-            </#if>
             <#-- 右边的下载按钮固定指向"下载"栏目（代号 xiazai） -->
             <a class="btn btn-primary btn-sm" href="${rc.contextPath}${urls.category("xiazai")}">免费下载</a>
         </div>

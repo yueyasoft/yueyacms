@@ -45,6 +45,11 @@ public interface ContentQueryMapper {
     List<ContentRef> findHottest(@Param("table") String table, @Param("categoryId") int categoryId,
             @Param("q") ContentQuery q, @Param("excludeId") Long excludeId, @Param("limit") int limit);
 
+    /** 一个栏目里符合条件的全部已发布内容的编号，从小到大。整批生成时随机取内容用：读进内存一次，每页在内存里挑 */
+    @Select("<script>SELECT id FROM `${table}`" + PUBLISHED + FLAG_FILTERS + " ORDER BY id</script>")
+    List<Long> findPublishedIds(@Param("table") String table, @Param("categoryId") int categoryId,
+            @Param("q") ContentQuery q);
+
     /** 一个栏目的数据表里最小的内容编号（不管发没发布）；一条都没有返回 null。随机取内容时用它定范围 */
     @Select("SELECT MIN(id) FROM `${table}` WHERE category_id = #{categoryId}")
     Long findMinId(@Param("table") String table, @Param("categoryId") int categoryId);
@@ -118,6 +123,38 @@ public interface ContentQueryMapper {
             + "<otherwise>publish_at DESC, content_id DESC</otherwise>"
             + "</choose> LIMIT #{limit}</script>")
     List<ContentRef> findByTags(@Param("relation") String relation, @Param("q") ContentQuery q,
+            @Param("categories") Collection<Category> categories, @Param("order") String order,
+            @Param("limit") int limit);
+
+    /**
+     * 标签或关键词里有 q.words 中任意一个词的已发布内容，限定在指定的几个栏目里（专题页用）。
+     * q.words 和 categories 都不能是空的。关键词那一列先整理成英文逗号隔开、没有空格的样子，再按整个词去比
+     * （和 SpecialFolder.words 拆词的规则一致）；标签用 q.wordTagIds 到标签关系表里核对。
+     * order 是 latest、hot、random 之一。一个栏目查一次，合到一起再排。
+     */
+    @Select("<script>SELECT category_id, content_id, publish_at, views FROM ("
+            + "<foreach collection='categories' item='category' separator=' UNION ALL '>"
+            + "SELECT t.category_id, t.id AS content_id, t.publish_at, t.views FROM `${category.tableName}` t"
+            + " WHERE t.category_id = #{category.id} AND t.status = " + Content.STATUS_PUBLISHED
+            + " AND (<foreach collection='q.words' item='word' separator=' OR '>"
+            + "FIND_IN_SET(#{word}, REPLACE(REPLACE(IFNULL(t.keywords, ''), '，', ','), ' ', ''))</foreach>"
+            + "<if test='!q.wordTagIds.isEmpty()'> OR EXISTS (SELECT 1 FROM `${relation}` c"
+            + " WHERE c.category_id = t.category_id AND c.content_id = t.id AND c.tag_id IN"
+            + " <foreach collection='q.wordTagIds' item='tagId' open='(' separator=',' close=')'>#{tagId}</foreach>)"
+            + "</if>)"
+            + "<if test='q.coverOnly'> AND t.cover IS NOT NULL</if>"
+            + "<if test='q.recommendOnly'> AND t.is_recommend = 1</if>"
+            + "<if test='q.headlineOnly'> AND t.is_headline = 1</if>"
+            + "<if test='q.topOnly'> AND t.is_top = 1</if>"
+            + "<if test='q.excludeCategoryId != null'>"
+            + " AND NOT (t.category_id = #{q.excludeCategoryId} AND t.id = #{q.excludeContentId})</if>"
+            + "</foreach>) found"
+            + " ORDER BY <choose>"
+            + "<when test=\"order == 'hot'\">views DESC, content_id DESC</when>"
+            + "<when test=\"order == 'random'\">RAND()</when>"
+            + "<otherwise>publish_at DESC, content_id DESC</otherwise>"
+            + "</choose> LIMIT #{limit}</script>")
+    List<ContentRef> findByWords(@Param("relation") String relation, @Param("q") ContentQuery q,
             @Param("categories") Collection<Category> categories, @Param("order") String order,
             @Param("limit") int limit);
 }

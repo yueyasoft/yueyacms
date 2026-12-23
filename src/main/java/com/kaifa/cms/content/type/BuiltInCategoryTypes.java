@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 import com.kaifa.cms.content.field.FieldType;
 
 /**
- * 全部栏目类型：文章、产品、软件下载、图片集、视频、招聘、案例、单页。栏目类型是固定的，用户不能自己加。
+ * 全部栏目类型：文章、产品、软件下载、图片集、视频、招聘、案例、专题、单页。栏目类型是固定的，用户不能自己加。
  * 标题、关键词、描述、副标题、缩略图、标签、作者、来源这些每个栏目都有，不在这里；
  * 这里列的是每种类型自己特有的字段，新建栏目时照着建，发内容的页面也就照着出。
  * 要加新的类型，在这个文件里加。已经用出去的类型要加字段：加在这里，另外写一个数据库升级步骤给已有的这类栏目补上
@@ -27,6 +27,9 @@ public class BuiltInCategoryTypes {
     /** 产品后来加的两个字段的英文代号（第 2 号数据库升级给已有的产品栏目补上，见 ProductContactFieldsMigration） */
     public static final String PRODUCT_CONTACT_PHONE = "contact_phone";
     public static final String PRODUCT_COMPANY_ADDRESS = "company_address";
+
+    /** 专题类型的代号：专题栏目里的每条内容是一个专题页，按关键词把"调用栏目"里的内容聚到一起 */
+    public static final String SPECIAL_CODE = "special";
 
     private final Map<String, CategoryTypeDefinition> types = new LinkedHashMap<>();
 
@@ -104,6 +107,9 @@ public class BuiltInCategoryTypes {
                 images("gallery", "案例图集"),
                 rich("intro", "项目介绍"),
                 url("case_url", "案例网址"));
+        // 专题：标题、副标题、关键词、描述、大图（缩略图）每个栏目都有，这里只多一个正文
+        add(SPECIAL_CODE, "专题",
+                rich("body", "正文"));
         // 单页栏目不发内容：栏目页打开就是它的单页模板，所以没有字段
         add(SINGLE_PAGE_CODE, "单页（栏目页直接显示自己那一页模板，不发内容）");
     }
@@ -121,6 +127,11 @@ public class BuiltInCategoryTypes {
     /** 这个类型是不是单页：单页栏目不发内容，栏目页直接显示它的单页模板 */
     public boolean isSinglePage(String code) {
         return SINGLE_PAGE_CODE.equals(code);
+    }
+
+    /** 这个类型是不是专题 */
+    public boolean isSpecial(String code) {
+        return SPECIAL_CODE.equals(code);
     }
 
     private void add(String code, String name, TypeField... fields) {

@@ -11,7 +11,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><#if title?has_content>${title} - </#if>${site.name}</title>
+<title><#if title?has_content>${title}_</#if>${site.name}</title>
 <#if keywords?has_content>
 <meta name="keywords" content="${keywords}">
 </#if>

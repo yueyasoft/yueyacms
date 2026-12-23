@@ -3,17 +3,28 @@
      icons.css 是图标，layout.css 是页头页脚，components.css 是卡片截图框这些，页面自己的样式由 page 的 css 参数带进来。
 
      ====== 下面几行是全站共用的内容，以后只改这里 ======
-     githubUrl   源码地址。现在是空的：页面上显示"GitHub 即将开放"，填上以后变成能点的链接
-     downloadUrl 安装包的下载地址。现在是空的：下载页显示"安装包即将发布"，填上以后变成下载按钮
+     githubUrl   源码地址，页头、页脚、首页、开源声明、更新记录、使用教程里的 GitHub 链接都用它
+     downloadUrl 安装包的下载地址，下载页的"下载安装包"按钮用它。本站的文件写 /upload/年月/文件名，别的网站的写完整网址
+     email       联系邮箱，页脚和使用教程里显示
+     icpNo       备案号，页脚最下面显示，点了打开工信部备案查询网站
      version、releaseDate、fileSize、system 是下载页上的版本信息 -->
-<#assign githubUrl = "">
-<#assign downloadUrl = "">
+<#assign githubUrl = "https://github.com/yueyasoft/yueyalp">
+<#assign downloadUrl = "/upload/202612/6fb68da7043342599e63e351a2d0d5b1.exe">
+<#assign email = "1614774270@qq.com">
+<#assign icpNo = "粤ICP备2025361091号">
 <#assign version = "1.0.0">
 <#assign releaseDate = "2026-12-10">
-<#assign fileSize = "约 80 MB">
+<#assign fileSize = "约 115 MB">
 <#assign system = "Windows 10 / 11（64 位）">
 
-<#-- title 是页面自己的标题，后面接站点名称；keywords、description 不传就不输出；
+<#-- 把带排版的正文变成一段纯文字，取前 100 个字。文章、专题没填描述时，网页描述用它 -->
+<#function plainText html>
+    <#local text = html?replace("<[^>]*>", "", "r")?replace("&nbsp;", " ")?replace("&lt;", "<")?replace("&gt;", ">")
+            ?replace("&quot;", "\"")?replace("&#39;", "'")?replace("&amp;", "&")?replace("\\s+", " ", "r")?trim>
+    <#return text[0..*100]>
+</#function>
+
+<#-- title 是页面自己的标题，后面用短下划线接站点名称；keywords、description 不传就不输出；
      activeId 是导航里要高亮的栏目编号，0 表示高亮"首页"；
      css、js 是这一页另外要用的样式、脚本文件名（放在 theme 文件夹里）；
      latest 是要不要在页面靠后、底部上面显示"最新文章"，新闻列表页自己就是文章列表，传 false 关掉；
@@ -25,7 +36,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="renderer" content="webkit">
-<title><#if title?has_content>${title} - ${site.name}<#else>${site.title!site.name}</#if></title>
+<title><#if title?has_content>${title}_</#if>${site.name}</title>
 <#if keywords?has_content>
 <meta name="keywords" content="${keywords}">
 </#if>
@@ -61,13 +72,9 @@
 </html>
 </#macro>
 
-<#-- GitHub 按钮：填了地址是链接，没填是一块点不动的灰按钮 -->
+<#-- GitHub 按钮 -->
 <#macro github style="">
-<#if githubUrl?has_content>
 <a class="btn ${style}" href="${githubUrl}" target="_blank" rel="noopener"><i class="icon icon-github"></i>GitHub 源码</a>
-<#else>
-<span class="btn ${style} btn-off"><i class="icon icon-github"></i>GitHub 即将开放</span>
-</#if>
 </#macro>
 
 <#-- 一张文章卡片：上面缩略图，下面标题（最多两行，多出来的用省略号）。没传缩略图的显示一块浅色底。

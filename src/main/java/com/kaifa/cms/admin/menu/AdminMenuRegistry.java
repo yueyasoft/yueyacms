@@ -29,12 +29,8 @@ public class AdminMenuRegistry {
                     new AdminMenu("role", "角色管理", "/admin/role"),
                     new AdminMenu("log", "操作日志", "/admin/log"))),
             new AdminMenu("group-stat", "统计", List.of(
-                    new AdminMenu("stat", "概况", "/admin/stat"),
-                    new AdminMenu("stat-source", "来源", "/admin/stat/source"),
-                    new AdminMenu("stat-page", "受访页面", "/admin/stat/page"),
-                    new AdminMenu("stat-region", "地区设备", "/admin/stat/region"),
-                    new AdminMenu("stat-spider", "蜘蛛爬虫", "/admin/stat/spider"),
-                    new AdminMenu("stat-log", "访问日志", "/admin/stat/log"))));
+                    new AdminMenu("stat", "真实访客", "/admin/stat"),
+                    new AdminMenu("stat-spider", "爬虫", "/admin/stat/spider"))));
 
     public List<AdminMenu> getGroups() {
         return groups;

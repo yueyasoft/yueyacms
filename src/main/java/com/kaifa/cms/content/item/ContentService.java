@@ -1,6 +1,8 @@
 package com.kaifa.cms.content.item;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -22,6 +24,7 @@ import com.kaifa.cms.content.field.FieldView;
 import com.kaifa.cms.content.field.TableSchema;
 import com.kaifa.cms.content.file.FileUsageService;
 import com.kaifa.cms.content.tag.TagService;
+import com.kaifa.cms.content.type.BuiltInCategoryTypes;
 
 /**
  * 内容的业务规则：分页列表、保存前检查、发布（要审核的角色是提交审核）、审核通过、退回、下线、置顶、
@@ -205,6 +208,26 @@ public class ContentService {
                 limit);
     }
 
+    /**
+     * 整批生成内容页用：栏目里这一批已发布内容一次取出来，每条带着栏目自己的全部字段（带排版的过滤过，模板里原样输出是安全的），
+     * 再配上每条的上一篇、下一篇。ids 是 publishedIdsAfter 取出的一段，编号从小到大、中间没有缺的已发布内容。
+     * 取的时候已经不是已发布的不在里面
+     */
+    public PublishedBatch publishedBatch(Category category, List<Long> ids) {
+        if (ids.isEmpty()) {
+            return new PublishedBatch(List.of(), null, null);
+        }
+        List<Content> contents = new ArrayList<>(attach(category,
+                contentMapper.findPublishedByIds(category.getTableName(), List.of(category.getId()), ids)));
+        if (contents.isEmpty()) {
+            return new PublishedBatch(contents, null, null);
+        }
+        contents.sort(Comparator.comparing(Content::getId));
+        Content before = previousPublished(category, contents.get(0).getId());
+        Content after = nextPublished(category, contents.get(contents.size() - 1).getId());
+        return new PublishedBatch(contents, before, after);
+    }
+
     /** 生成静态页面用：栏目里已发布内容的编号，从小到大，只要比 afterId 大的，一次最多 limit 个 */
     public List<Long> publishedIdsAfter(Category category, long afterId, int limit) {
         return contentMapper.findPublishedIdsAfter(category.getTableName(), List.of(category.getId()), afterId,
@@ -231,7 +254,12 @@ public class ContentService {
 
     /** 前台模板用：把 findPublished 取出的内容的栏目字段，整理成好直接显示的样子 */
     public List<FieldView> fieldViews(Category category, Content content) {
-        return converter.views(fields(category), content.getFields());
+        return fieldViews(fields(category), content);
+    }
+
+    /** 和上面一样，栏目的字段已经取好了（整批生成时一批内容共用一份） */
+    public List<FieldView> fieldViews(List<CategoryField> fields, Content content) {
+        return converter.views(fields, content.getFields());
     }
 
     /** 后台表单用：把内容已保存的栏目字段变成填回表单的文字，"字段英文代号 → 文字" */
@@ -306,6 +334,7 @@ public class ContentService {
         Map<String, Object> values = converter.parseAll(fields, rawFields, source);
         List<String> tagNames = tagService.parseNames(tagText);
         String table = category.getTableName();
+        content.setFolder(folderFor(category, content));
         if (content.getId() == null) {
             contentMapper.insert(table, category.getId(), content, new ArrayList<>(values.keySet()),
                     new ArrayList<>(values.values()));
@@ -323,6 +352,53 @@ public class ContentService {
         if (publish && !withdrawn) {
             publish(category, content.getId(), review);
         }
+    }
+
+    /**
+     * 这条内容的目录名。只有专题内容有，别的类型一律是 null。
+     * 没填就用第一个关键词的拼音首字母，栏目里已经有了就在后面加 2、3……（和平精英 → hpjy、hpjy2）；
+     * 手动填了的照填的用，和别的专题重名就报错。
+     */
+    private String folderFor(Category category, Content content) {
+        if (!BuiltInCategoryTypes.SPECIAL_CODE.equals(category.getTypeCode())) {
+            return null;
+        }
+        List<String> words = SpecialFolder.words(content.getKeywords());
+        if (words.isEmpty()) {
+            throw new BusinessException("请填写关键词");
+        }
+        String table = category.getTableName();
+        long ownId = content.getId() == null ? 0 : content.getId();
+        String typed = TextInput.trimToNull(content.getFolder());
+        if (typed != null) {
+            if (!SpecialFolder.isValid(typed)) {
+                throw new BusinessException("目录名只能用小写字母和数字，最多 " + SpecialFolder.MAX_LENGTH + " 个字符");
+            }
+            if (contentMapper.countFolder(table, category.getId(), typed, ownId) > 0) {
+                throw new BusinessException("目录名「" + typed + "」已经被这个栏目里别的专题用了");
+            }
+            return typed;
+        }
+        String base = SpecialFolder.initials(words.get(0));
+        if (base.isEmpty()) {
+            throw new BusinessException("关键词「" + words.get(0) + "」取不出拼音首字母，请手动填写目录名");
+        }
+        String folder = base;
+        for (int number = 2; contentMapper.countFolder(table, category.getId(), folder, ownId) > 0; number++) {
+            folder = base + number;
+        }
+        return folder;
+    }
+
+    /**
+     * 这个专题栏目里关键词含有 words 中任意一个词（整个词相同才算）的已发布专题的编号。
+     * 调用栏目里的内容变了以后，用它找出要重新生成的专题页
+     */
+    public List<Long> publishedIdsByKeywords(Category category, Collection<String> words) {
+        if (words.isEmpty()) {
+            return List.of();
+        }
+        return contentMapper.findPublishedIdsByKeywords(category.getTableName(), category.getId(), words);
     }
 
     /** 发布。review 为 true（发布的人所在的角色要审核）时是提交审核：变成待审核，审核通过以前网站上看不到 */

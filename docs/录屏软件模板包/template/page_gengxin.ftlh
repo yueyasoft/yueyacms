@@ -65,11 +65,7 @@
 
     <p class="changelog-foot">
         想看每一次修改的细节？源码的修改历史都在
-        <#if layout.githubUrl?has_content>
         <a href="${layout.githubUrl}" target="_blank" rel="noopener">GitHub</a>
-        <#else>
-        GitHub
-        </#if>
         上。
     </p>
 

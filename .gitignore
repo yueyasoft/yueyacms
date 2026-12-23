@@ -1,8 +1,8 @@
 # 编译产物，用 编译.bat 随时能重新生成
 target/
 
-# 数据库账号密码，不进仓库
-config/application.yml
+# 附件上传过程中的临时文件
+upload-temp/
 
 # https 证书和私钥，不进仓库
 cert/
@@ -12,3 +12,9 @@ cert/
 
 # Claude Code 在本机用的文件
 .claude/
+
+# 生成出来的静态页面和上传的附件，后台随时能重新生成，不是源码
+jingtai/
+
+# 手工打的压缩包
+*.rar

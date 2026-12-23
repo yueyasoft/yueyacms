@@ -2,6 +2,7 @@ package com.kaifa.cms.content.tag;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
@@ -56,6 +57,17 @@ public interface TagMapper {
             + " WHERE c.category_id = #{categoryId} AND c.content_id = #{contentId} ORDER BY t.id")
     List<Tag> findByContent(@Param("tags") String tags, @Param("relation") String relation,
             @Param("categoryId") int categoryId, @Param("contentId") long contentId);
+
+    /**
+     * 一批内容各自的全部标签，每行是 content_id（内容编号）、id、name（标签），
+     * 按内容编号、再按打标签时的先后排（和 findByContent 一样）。contentIds 不能是空的
+     */
+    @Select("<script>SELECT c.content_id, t.id, t.name FROM `${relation}` c JOIN `${tags}` t ON t.id = c.tag_id"
+            + " WHERE c.category_id = #{categoryId} AND c.content_id IN"
+            + " <foreach collection='contentIds' item='id' open='(' separator=',' close=')'>#{id}</foreach>"
+            + " ORDER BY c.content_id, t.id</script>")
+    List<Map<String, Object>> findByContents(@Param("tags") String tags, @Param("relation") String relation,
+            @Param("categoryId") int categoryId, @Param("contentIds") Collection<Long> contentIds);
 
     /** 给一条内容打上这些标签。tagIds 不能是空的 */
     @Insert("<script>INSERT IGNORE INTO `${relation}` (tag_id, category_id, content_id) VALUES"

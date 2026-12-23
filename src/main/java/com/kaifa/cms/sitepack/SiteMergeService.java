@@ -212,6 +212,8 @@ public class SiteMergeService {
                 && incoming.getSort() == category.getSort()
                 && incoming.isVisible() == category.isVisible()
                 && incoming.getPageSize() == category.getPageSize()
+                && Objects.equals(incoming.getSourceCode(), builtInTypes.isSpecial(category.getTypeCode())
+                        ? category.getSourceCode() : null)
                 && Objects.equals(incoming.getListTemplate(), category.getListTemplate())
                 && (singlePage || Objects.equals(incoming.getDetailTemplate(), category.getDetailTemplate()));
     }
@@ -328,6 +330,14 @@ public class SiteMergeService {
                                 + "）导不进来，要先勾上上级栏目");
                     }
                 }
+                String sourceCode = emptyToNull(entry.getSourceCode());
+                if (sourceCode != null) {
+                    Action source = actions.get(sourceCode);
+                    if (source == Action.TYPE_MISMATCH || source == Action.NEW && !categories.contains(sourceCode)) {
+                        throw new BusinessException("专题栏目「" + entry.getName() + "」调用的栏目（" + sourceCode
+                                + "）导不进来，要先勾上它");
+                    }
+                }
             }
             if (contents.contains(code) && actions.get(code) == Action.NEW && !categories.contains(code)) {
                 throw new BusinessException("栏目「" + entry.getName() + "」没勾，它的内容导不进来");
@@ -360,11 +370,11 @@ public class SiteMergeService {
     private void saveCategories(int siteId, SitePackage pack, SiteImportPlan plan, Set<String> codes) {
         Map<String, Action> actions = new HashMap<>();
         plan.categories().forEach(row -> actions.put(row.code(), row.action()));
-        for (boolean children : List.of(false, true)) {
+        for (int stage = 0; stage < CategoryEntries.STAGES; stage++) {
             for (SitePackage.CategoryEntry entry : pack.getCategories()) {
                 String code = entry.getCode().trim();
                 String parentCode = emptyToNull(entry.getParentCode());
-                if ((parentCode != null) != children || !codes.contains(code)) {
+                if (categoryEntries.stageOf(entry) != stage || !codes.contains(code)) {
                     continue;
                 }
                 Category category = categoryEntries.categoryOf(siteId, entry);

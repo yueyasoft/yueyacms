@@ -467,12 +467,6 @@ button {
     margin-top: 8px;
 }
 
-/* 地址还没填的按钮：灰的，点不动 */
-.btn-off {
-    opacity: 0.5;
-    pointer-events: none;
-}
-
 /* ---------- 文章卡片：最新文章和新闻列表共用（上面缩略图，下面两行标题） ---------- */
 
 .latest-posts {

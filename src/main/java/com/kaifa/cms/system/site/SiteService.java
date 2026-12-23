@@ -50,10 +50,12 @@ public class SiteService {
     private final TableSchema schema;
     private final CertStore certStore;
     private final HttpsServer httpsServer;
+    private final SiteCache siteCache;
 
     public SiteService(SiteMapper siteMapper, CategoryService categoryService, SiteTemplateStore templateStore,
             StaticStore staticStore, SiteAssets siteAssets, TableSchema schema, CertStore certStore,
-            HttpsServer httpsServer) {
+            HttpsServer httpsServer, SiteCache siteCache) {
+        this.siteCache = siteCache;
         this.certStore = certStore;
         this.httpsServer = httpsServer;
         this.schema = schema;
@@ -111,19 +113,24 @@ public class SiteService {
         TextInput.checkLength("首页标题", site.getTitle(), TITLE_MAX_LENGTH);
         TextInput.checkLength("搜索关键词", site.getKeywords(), KEYWORDS_MAX_LENGTH);
         TextInput.checkLength("站点简介", site.getDescription(), DESCRIPTION_MAX_LENGTH);
-        if (site.getId() == null) {
-            create(site);
-            return;
+        try {
+            if (site.getId() == null) {
+                create(site);
+                return;
+            }
+            Site existing = siteMapper.findById(site.getId());
+            if (existing == null) {
+                throw new BusinessException(MISSING_MESSAGE);
+            }
+            if (existing.getDomain() == null) {
+                fillDomain(existing, checkedDomain(site.getDomain(), existing.getId()));
+            }
+            siteMapper.update(site);
+            site.setDomain(siteMapper.findById(site.getId()).getDomain());
+        } finally {
+            // 中途出错也清：前面几步可能已经改了数据库
+            siteCache.clear();
         }
-        Site existing = siteMapper.findById(site.getId());
-        if (existing == null) {
-            throw new BusinessException(MISSING_MESSAGE);
-        }
-        if (existing.getDomain() == null) {
-            fillDomain(existing, checkedDomain(site.getDomain(), existing.getId()));
-        }
-        siteMapper.update(site);
-        site.setDomain(siteMapper.findById(site.getId()).getDomain());
     }
 
     /**
@@ -146,6 +153,7 @@ public class SiteService {
             throw new BusinessException("这个站点下还有栏目，请先切换到这个站点把栏目删掉");
         }
         siteMapper.delete(siteId);
+        siteCache.clear();
         schema.dropSiteTables(site.getPrefix());
         templateStore.deleteSite(site.getPrefix());
         staticStore.deleteSite(site.getPrefix());
@@ -163,6 +171,7 @@ public class SiteService {
             throw new BusinessException(MISSING_MESSAGE);
         }
         siteMapper.setDefault(siteId);
+        siteCache.clear();
         return site;
     }
 

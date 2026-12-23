@@ -21,6 +21,8 @@ import com.kaifa.cms.template.TemplateService;
 @Component
 public class CategoryTemplates {
 
+    /** 专题栏目的默认内容模板，在程序自带的 site-template 文件夹里 */
+    private static final String SPECIAL_DETAIL_DEFAULT = "detail-special.ftlh";
     private static final String NOT_USABLE_MESSAGE = "选的模板不存在，或者不是这个栏目能用的，请刷新页面重新选";
 
     private final SiteTemplateStore store;
@@ -137,11 +139,19 @@ public class CategoryTemplates {
             return own;
         }
         if (existing == null) {
-            store.createFromDefault(prefix + "/" + own, store.defaultFor(kindOf(category, slot)));
+            store.createFromDefault(prefix + "/" + own, defaultFile(kindOf(category, slot), category.getTypeCode()));
         } else {
             store.write(prefix + "/" + own, store.read(file(existing, prefix, slot)));
         }
         return own;
+    }
+
+    /** 这种模板照哪个默认模板建：专题栏目的内容模板有自己的一个（带着按关键词聚内容的那一段），别的按种类 */
+    private String defaultFile(String kind, String typeCode) {
+        if (SiteTemplateStore.DETAIL.equals(kind) && builtInTypes.isSpecial(typeCode)) {
+            return SPECIAL_DETAIL_DEFAULT;
+        }
+        return store.defaultFor(kind);
     }
 
     /** 这个位置能选的模板：同一种的（内容模板还要同类型），按文件名排好 */
@@ -181,7 +191,7 @@ public class CategoryTemplates {
             throw new BusinessException("请选要建哪种模板");
         }
         String file = newFile(prefix, kind, SiteTemplateStore.DETAIL.equals(kind) ? typeCode : null, name);
-        store.write(prefix + "/" + file, store.readDefault(store.defaultFor(kind)));
+        store.write(prefix + "/" + file, store.readDefault(defaultFile(kind, typeCode)));
         return file;
     }
 

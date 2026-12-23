@@ -33,6 +33,12 @@ public final class TableSql {
     public static final String CATEGORY_COLUMN_DEFINITION =
             "INT NOT NULL DEFAULT 0 COMMENT '内容属于哪个栏目（下级栏目和上级共用一个表，靠它分开）'";
 
+    /** 专题内容的目录名那一列（网址 /栏目/目录名/ 里的目录名），别的类型的内容这一列是空的 */
+    public static final String FOLDER_COLUMN = "folder";
+    public static final String FOLDER_COLUMN_DEFINITION = "VARCHAR(60) DEFAULT NULL COMMENT '专题内容的目录名'";
+    public static final String FOLDER_INDEX = "idx_folder";
+    public static final String FOLDER_INDEX_COLUMNS = "`category_id`, `folder`";
+
     /**
      * 栏目数据表上给列表和调用内容用的索引：名字 → 包含的列。都以 category_id 开头，只在一个栏目的内容里排。
      * 建表时照这里建；以后改了，要再写一个数据库更新（Java 写的升级步骤）把已有的表也改成这样
@@ -89,6 +95,8 @@ public final class TableSql {
         indexes.put("idx_list", "`category_id`, `status`, `is_top` DESC, `sort`, `publish_at` DESC, `id` DESC");
         indexes.put("idx_latest", "`category_id`, `status`, `publish_at`");
         indexes.put("idx_hot", "`category_id`, `status`, `views`");
+        // 第 4 号数据库升级加的：专题内容按目录名查重
+        indexes.put(FOLDER_INDEX, FOLDER_INDEX_COLUMNS);
         return Collections.unmodifiableMap(indexes);
     }
 
@@ -103,6 +111,8 @@ public final class TableSql {
         columns.put("is_recommend", "TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否推荐'");
         columns.put("is_headline", "TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否头条'");
         columns.put("redirect_url", "VARCHAR(500) DEFAULT NULL COMMENT '跳转网址'");
+        // 第 4 号数据库升级加的，已有栏目的表由 FolderColumnMigration 补上
+        columns.put(FOLDER_COLUMN, FOLDER_COLUMN_DEFINITION);
         return Collections.unmodifiableMap(columns);
     }
 
@@ -131,6 +141,18 @@ public final class TableSql {
 
     public static String addColumn(String table, CategoryField field) {
         return "ALTER TABLE " + quote(table(table)) + " ADD COLUMN " + columnDefinition(field);
+    }
+
+    /** 给已有的栏目数据表补上目录名那一列（数据库升级用） */
+    public static String addFolderColumn(String table) {
+        return "ALTER TABLE " + quote(table(table)) + " ADD COLUMN " + quote(FOLDER_COLUMN) + " "
+                + FOLDER_COLUMN_DEFINITION;
+    }
+
+    /** 给已有的栏目数据表补上目录名的索引（数据库升级用） */
+    public static String addFolderIndex(String table) {
+        return "ALTER TABLE " + quote(table(table)) + " ADD INDEX " + quote(FOLDER_INDEX) + " ("
+                + FOLDER_INDEX_COLUMNS + ")";
     }
 
     public static String addIndex(String table, String column) {

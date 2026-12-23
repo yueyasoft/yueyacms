@@ -53,20 +53,24 @@ layui.use(['layer', 'form', 'element', 'laydate', 'dropdown', 'util'], function 
         });
     });
 
-    document.querySelectorAll('[data-tips]').forEach(function (element) {
-        var tipIndex = null;
-        element.addEventListener('mouseenter', function () {
-            var text = element.getAttribute('data-tips');
-            if (text) {
-                tipIndex = layer.tips(layui.util.escape(text), element, { tips: 1, time: 0, maxWidth: 420 });
-            }
-        });
-        element.addEventListener('mouseleave', function () {
-            if (tipIndex !== null) {
-                layer.close(tipIndex);
-                tipIndex = null;
-            }
-        });
+    /* 在整个页面上听鼠标移到了哪里，所以页面打开以后才放进来的内容（统计页的表格）也有提示 */
+    var tipIndex = null;
+    var tipElement = null;
+    document.addEventListener('mouseover', function (event) {
+        var element = event.target.closest('[data-tips]');
+        if (element === tipElement) {
+            return;
+        }
+        if (tipIndex !== null) {
+            layer.close(tipIndex);
+            tipIndex = null;
+        }
+        tipElement = element;
+        var text = element ? element.getAttribute('data-tips') : '';
+        if (text) {
+            tipIndex = layer.tips(layui.util.escape(text).replace(/\n/g, '<br>'), element,
+                { tips: 1, time: 0, maxWidth: 420 });
+        }
     });
 
     var userMenu = document.getElementById('userMenu');
@@ -106,7 +110,7 @@ layui.use(['layer', 'form', 'element', 'laydate', 'dropdown', 'util'], function 
     });
 
     form.on('select(topbarSite)', function (data) {
-        if (data.value) {
+        if (data.value && data.value !== 'current') {
             location.href = data.value;
         }
     });

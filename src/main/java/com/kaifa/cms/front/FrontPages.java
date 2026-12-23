@@ -14,9 +14,11 @@ import com.kaifa.cms.content.category.CategoryService;
 import com.kaifa.cms.content.item.Content;
 import com.kaifa.cms.content.item.ContentRef;
 import com.kaifa.cms.content.item.ContentService;
+import com.kaifa.cms.content.item.PublishedBatch;
 import com.kaifa.cms.content.link.LinkService;
 import com.kaifa.cms.content.query.ContentQuery;
 import com.kaifa.cms.content.query.ContentQueryService;
+import com.kaifa.cms.content.query.QueryCache;
 import com.kaifa.cms.content.tag.Tag;
 import com.kaifa.cms.content.tag.TagService;
 import com.kaifa.cms.system.site.Site;
@@ -91,6 +93,16 @@ public class FrontPages {
         return new SiteView(site, categories, shared);
     }
 
+    /**
+     * 整批生成时打开站点：和 open 一样，另外带上一份只在这次生成里有效的"调用内容"缓存（见 QueryCache），
+     * 模板里条件一样的 contentList 查一次，后面的页面接着用
+     */
+    public SiteView openForBatch(Site site) {
+        SiteView view = open(site);
+        view.share(QueryCache.MODEL_KEY, new QueryCache());
+        return view;
+    }
+
     /** 首页：全站各栏目里最新发布的内容 */
     public String home(SiteView view) {
         Site site = view.getSite();
@@ -148,6 +160,44 @@ public class FrontPages {
         String template = categoryService.templateFile(category, SiteTemplateStore.DETAIL);
         // 单页栏目没有内容模板，不会有内容页
         return template == null ? null : renderer.render(template, model);
+    }
+
+    /**
+     * 整批生成内容页用：一批内容页要用的东西一次备好——内容和字段、上一篇下一篇、标签、内容模板，
+     * 再用 content(view, batch, id) 一页一页拼。ids 是栏目里一段连续的已发布内容编号（ContentService.publishedIdsAfter 取出的）。
+     * 栏目的内容模板文件不在了报错
+     */
+    public ContentPageBatch prepareContents(SiteView view, Category asked, List<Long> ids) {
+        Category category = shown(view, asked);
+        PublishedBatch contents = contentService.publishedBatch(category, ids);
+        List<Long> found = contents.getContents().stream().map(Content::getId).toList();
+        return new ContentPageBatch(category, categoryService.templateFile(category, SiteTemplateStore.DETAIL),
+                contentService.fields(category), contents, tagService.tagsOfContents(category, found));
+    }
+
+    /**
+     * 用备好的一批数据拼一个内容页，拼出来的和 content(view, category, id, true) 一样。
+     * 这条不在这一批里（取的时候已经不是已发布的了）返回 null
+     */
+    public String content(SiteView view, ContentPageBatch batch, long id) {
+        Content content = batch.contents().find(id);
+        if (content == null || batch.templateFile() == null) {
+            return null;
+        }
+        Map<String, Object> model = view.model();
+        model.put("category", batch.category());
+        model.put("content", content);
+        model.put("fieldViews", contentService.fieldViews(batch.fields(), content));
+        model.put("tags", batch.tags().getOrDefault(id, List.of()));
+        Content previous = batch.contents().previousOf(id);
+        if (previous != null) {
+            model.put("previous", previous);
+        }
+        Content next = batch.contents().nextOf(id);
+        if (next != null) {
+            model.put("next", next);
+        }
+        return renderer.render(batch.templateFile(), model);
     }
 
     /**

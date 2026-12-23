@@ -6,12 +6,8 @@
     "group-site": "layui-icon-component",
     "group-stat": "layui-icon-chart",
     "group-system": "layui-icon-set",
-    "stat": "layui-icon-chart-screen",
-    "stat-source": "layui-icon-share",
-    "stat-page": "layui-icon-read",
-    "stat-region": "layui-icon-location",
+    "stat": "layui-icon-user",
     "stat-spider": "layui-icon-engine",
-    "stat-log": "layui-icon-list",
     "category": "layui-icon-app",
     "template": "layui-icon-template",
     "content": "layui-icon-file",
@@ -99,7 +95,8 @@
         <select id="topbarSite" lay-filter="topbarSite" lay-search>
             <#list adminSites as item>
             <#if item.id == currentSiteId>
-            <option value="" selected>${item.name}<#if !item.enabled>（已停用）</#if></option>
+            <#-- 值不能留空：Layui 把值是空的选中项当成"还没选"，框里什么都不显示 -->
+            <option value="current" selected>${item.name}<#if !item.enabled>（已停用）</#if></option>
             <#elseif adminSiteUrls[item.id?c]??>
             <option value="${adminSiteUrls[item.id?c]}">${item.name}<#if !item.enabled>（已停用）</#if></option>
             <#else>

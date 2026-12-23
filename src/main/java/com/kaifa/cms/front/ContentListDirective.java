@@ -11,9 +11,11 @@ import org.springframework.stereotype.Component;
 
 import com.kaifa.cms.content.category.Category;
 import com.kaifa.cms.content.item.Content;
+import com.kaifa.cms.content.item.SpecialFolder;
 import com.kaifa.cms.content.query.ContentOrder;
 import com.kaifa.cms.content.query.ContentQuery;
 import com.kaifa.cms.content.query.ContentQueryService;
+import com.kaifa.cms.content.query.QueryCache;
 import com.kaifa.cms.content.tag.Tag;
 import com.kaifa.cms.content.tag.TagService;
 import com.kaifa.cms.system.site.Site;
@@ -37,19 +39,24 @@ import freemarker.template.utility.DeepUnwrap;
  * &lt;/@contentList&gt;
  * </pre>
  * 可以写的条件（都可以不写）：
- * category 从哪些栏目里取：current 当前栏目，all 全部栏目，others 除当前栏目以外的，或者写栏目英文代号（多个用逗号隔开）。
+ * category 从哪些栏目里取：current 当前栏目，all 全部栏目，others 除当前栏目以外的，
+ * source 当前专题栏目设的调用栏目（只能用在专题栏目的页面上），或者写栏目英文代号（多个用逗号隔开）。
  * 写的英文代号站点里没有就报错。
  * 指到大栏目时（current 在大栏目的页面上、或者写大栏目的英文代号），连它的下级栏目一起取，和大栏目的栏目页一样；
  * 不写时：在栏目页、内容页上是当前栏目，在首页、标签页上是全部栏目；
  * order 排法：latest 最新（默认），hot 浏览量最多，random 随机；
  * count 取多少条，默认 10，最多 100；
  * sameTags=true 只要和当前这条内容有相同标签的（只能用在内容页上）；
+ * sameKeywords=true 只要标签或关键词里有当前这条内容的关键词的（只能用在内容页上，专题页就靠它聚内容）：
+ * 当前内容的关键词按逗号拆成一个一个的词，别的内容打的标签、或者关键词拆开后的某个词和其中一个完全相同就算；
+ * 不能和 sameTags、tag 一起写；
  * tag 只要打了这个标签的，写标签名称，多个用逗号隔开，写的标签站点里没有就报错；
  * coverOnly=true 只要有缩略图的；recommend=true 只要推荐的；headline=true 只要头条的；top=true 只要置顶的；
  * excludeCurrent=false 不排除当前这条内容（默认排除，只在内容页上有意义）。
  * 取到的每一条有标题、副标题、描述、缩略图、作者、发布时间、浏览量、所属栏目，
  * 还有它所在栏目自己的全部字段，用 item.fields.字段代号 取（例如软件的 item.fields.android_url、产品的 item.fields.price）；
  * 一次从几个栏目里取时，每条带的是它自己那个栏目的字段。
+ * 整批生成时页面里带着 QueryCache，条件一样的调用共用一次的结果（sameTags、sameKeywords 每页不一样，不共用）。
  */
 @Component
 public class ContentListDirective implements TemplateDirectiveModel {
@@ -60,9 +67,10 @@ public class ContentListDirective implements TemplateDirectiveModel {
     private static final String CURRENT = "current";
     private static final String ALL = "all";
     private static final String OTHERS = "others";
+    private static final String SOURCE = "source";
     private static final int DEFAULT_COUNT = 10;
     private static final int MAX_COUNT = 100;
-    private static final Set<String> PARAMETERS = Set.of("category", "order", "count", "sameTags", "tag",
+    private static final Set<String> PARAMETERS = Set.of("category", "order", "count", "sameTags", "sameKeywords", "tag",
             "coverOnly", "recommend", "headline", "top", "excludeCurrent");
 
     private final ContentQueryService queryService;
@@ -104,10 +112,31 @@ public class ContentListDirective implements TemplateDirectiveModel {
         query.setHeadlineOnly(flag(params, "headline", false));
         query.setTopOnly(flag(params, "top", false));
         query.setTagIds(tagIds(params, site, currentCategory, currentContent));
+        if (flag(params, "sameKeywords", false)) {
+            if (query.getTagIds() != null) {
+                throw new TemplateModelException(NAME + " 的 sameKeywords 不能和 sameTags、tag 一起写");
+            }
+            if (currentContent == null) {
+                throw new TemplateModelException(NAME + " 的 sameKeywords 只能用在内容页上");
+            }
+            List<String> words = SpecialFolder.words(currentContent.getKeywords());
+            List<Long> wordTagIds = new ArrayList<>();
+            for (String word : words) {
+                Tag tag = tagService.findByName(site.getId(), word);
+                if (tag != null) {
+                    wordTagIds.add(tag.getId());
+                }
+            }
+            query.setWords(words);
+            query.setWordTagIds(wordTagIds);
+        }
         if (currentContent != null && currentCategory != null && flag(params, "excludeCurrent", true)) {
             query.exclude(currentCategory.getId(), currentContent.getId());
         }
-        List<Content> contents = query.getCategories().isEmpty() ? List.of() : queryService.list(query);
+        // sameTags、sameKeywords 的结果跟着当前这条内容变，每页都不一样，不共用
+        boolean perPage = flag(params, "sameTags", false) || query.getWords() != null;
+        QueryCache cache = perPage ? null : (QueryCache) pageVariable(env, QueryCache.MODEL_KEY);
+        List<Content> contents = query.getCategories().isEmpty() ? List.of() : queryService.list(query, cache);
         loopVars[0] = env.getObjectWrapper().wrap(contents);
         body.render(env.getOut());
     }
@@ -118,6 +147,14 @@ public class ContentListDirective implements TemplateDirectiveModel {
         String choice = text == null ? (current == null ? ALL : CURRENT) : text.trim();
         if (ALL.equals(choice)) {
             return all;
+        }
+        if (SOURCE.equals(choice)) {
+            if (current == null || current.getSourceCategoryId() == 0) {
+                throw new TemplateModelException(NAME + " 的 category=\"" + SOURCE
+                        + "\" 只能用在专题栏目的页面上，这个页面的栏目没有设调用栏目");
+            }
+            List<Integer> sourceIds = withChildren(all, current.getSourceCategoryId());
+            return all.stream().filter(item -> sourceIds.contains(item.getId())).toList();
         }
         if (CURRENT.equals(choice) || OTHERS.equals(choice)) {
             if (current == null) {

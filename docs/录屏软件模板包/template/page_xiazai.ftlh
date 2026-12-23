@@ -26,17 +26,10 @@
                 </div>
             </dl>
 
-            <#if layout.downloadUrl?has_content>
-            <a class="btn btn-primary btn-lg" href="${layout.downloadUrl}">
+            <a class="btn btn-primary btn-lg" href="${layout.downloadUrl}" target="_blank" rel="noopener">
                 <i class="icon icon-download"></i>
                 下载安装包
             </a>
-            <#else>
-            <span class="btn btn-primary btn-lg btn-off">
-                <i class="icon icon-download"></i>
-                安装包即将发布
-            </span>
-            </#if>
 
             <p class="download-note">有 NVIDIA、Intel、AMD 显卡时自动用显卡加速，没有也能正常录。</p>
             <p class="download-note">

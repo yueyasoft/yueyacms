@@ -31,8 +31,14 @@
                 <div class="layui-card-body">
                     <div class="form-row">
                         <label class="form-label" for="keywords">关键词</label>
-                        <input class="layui-input" id="keywords" name="keywords" type="text" value="${content.keywords!}" maxlength="300">
+                        <input class="layui-input" id="keywords" name="keywords" type="text" value="${content.keywords!}" maxlength="300"<#if special> required</#if>>
                     </div>
+                    <#if special>
+                    <div class="form-row">
+                        <label class="form-label" for="folder">目录名</label>
+                        <input class="layui-input" id="folder" name="folder" type="text" value="${content.folder!}" maxlength="50" pattern="[a-z0-9]{1,50}">
+                    </div>
+                    </#if>
                     <div class="form-row">
                         <label class="form-label" for="description">描述</label>
                         <textarea class="layui-textarea" id="description" name="description" maxlength="500">${content.description!}</textarea>
@@ -100,7 +106,8 @@
 </form>
 <link rel="stylesheet" href="${rc.contextPath}/assets/wangeditor/style.css">
 <script src="${rc.contextPath}/assets/wangeditor/index.js"></script>
-<script src="${rc.contextPath}/assets/admin/upload.js" data-upload-url="${rc.contextPath}/admin/upload/image" data-file-url="${rc.contextPath}/admin/upload/file"></script>
+<script src="${rc.contextPath}/assets/tus/tus.min.js"></script>
+<script src="${rc.contextPath}/assets/admin/upload.js" data-upload-url="${rc.contextPath}/admin/upload/image" data-file-url="${rc.contextPath}/admin/upload/tus" data-file-finish-url="${rc.contextPath}/admin/upload/tus-finish"></script>
 <script src="${rc.contextPath}/assets/admin/cover-picker.js"></script>
 <script src="${rc.contextPath}/assets/admin/image-list-picker.js"></script>
 <script src="${rc.contextPath}/assets/admin/file-picker.js"></script>

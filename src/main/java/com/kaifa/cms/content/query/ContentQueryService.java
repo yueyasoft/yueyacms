@@ -26,6 +26,9 @@ import com.kaifa.cms.content.item.ContentService;
  * 随机：每次调用都独立地抽。不让数据库对整个栏目做随机排序（内容多了会很慢），
  * 而是随机挑一个编号，取它后面最近的那一条，一条一条地抽，每次都是按编号直接定位。
  * 按标签找：标签下的内容本来就是一小部分，直接在这一小部分里排。
+ * 按词找（专题页用）：标签或关键词里有指定的词的，逐个栏目查出来合到一起排。
+ * <p>
+ * 整批生成时（带着 QueryCache）：条件一样的调用共用一次的结果；随机取的改成把编号读进内存一次，每页在内存里挑。
  */
 @Service
 public class ContentQueryService {
@@ -56,7 +59,9 @@ public class ContentQueryService {
             return List.of();
         }
         List<ContentRef> refs;
-        if (query.getTagIds() != null) {
+        if (query.getWords() != null) {
+            refs = byWords(query);
+        } else if (query.getTagIds() != null) {
             refs = byTags(query);
         } else if (query.getOrder() == ContentOrder.RANDOM) {
             refs = random(query);
@@ -64,6 +69,75 @@ public class ContentQueryService {
             refs = top(query);
         }
         return contentService.byRefs(refs, query.getCategories());
+    }
+
+    /**
+     * 和 list 一样，只是整批生成时条件一样的调用共用 cache 里的结果（见 QueryCache）。cache 是 null 时就是 list。
+     * 共用的结果不带"排除当前这条"：多取一条存着，每次用时去掉要排除的那条再取够条数，和直接排除着查出来的一样。
+     * 随机取的（不按标签、关键词）在 cache 里的编号表里挑；按关键词找的、按标签随机取的，照旧每次查。
+     * 按 sameTags 找的结果每页都不一样，调用的地方不要带 cache
+     */
+    public List<Content> list(ContentQuery query, QueryCache cache) {
+        if (cache == null || query.getCategories().isEmpty() || query.getWords() != null) {
+            return list(query);
+        }
+        if (query.getOrder() == ContentOrder.RANDOM) {
+            if (query.getTagIds() != null) {
+                return list(query);
+            }
+            IdPool pool = cache.pool(poolKey(query), key -> loadPool(query));
+            List<ContentRef> refs = pool.pick(query.getCount(), query.getExcludeCategoryId(),
+                    query.getExcludeContentId(), ThreadLocalRandom.current());
+            return contentService.byRefs(refs, query.getCategories());
+        }
+        List<Content> shared = cache.list(listKey(query), key -> list(query.sharedCopy(query.getCount() + 1)));
+        List<Content> result = new ArrayList<>(query.getCount());
+        for (Content content : shared) {
+            if (result.size() == query.getCount()) {
+                break;
+            }
+            boolean excluded = query.getExcludeCategoryId() != null
+                    && query.getExcludeCategoryId().equals(content.getCategoryId())
+                    && query.getExcludeContentId().equals(content.getId());
+            if (!excluded) {
+                result.add(content);
+            }
+        }
+        return result;
+    }
+
+    /** 共用结果的条件：栏目、排法、条数、四个记号、标签，这几样一样结果就一样 */
+    private String listKey(ContentQuery query) {
+        return "list:" + categoryIds(query) + "|" + query.getOrder().getCode() + "|" + query.getCount() + "|"
+                + flags(query) + "|" + query.getTagIds();
+    }
+
+    /** 随机编号表的条件：栏目、四个记号 */
+    private String poolKey(ContentQuery query) {
+        return "pool:" + categoryIds(query) + "|" + flags(query);
+    }
+
+    private String categoryIds(ContentQuery query) {
+        return query.getCategories().stream().map(category -> String.valueOf(category.getId())).toList().toString();
+    }
+
+    private String flags(ContentQuery query) {
+        return query.isCoverOnly() + "," + query.isRecommendOnly() + "," + query.isHeadlineOnly() + ","
+                + query.isTopOnly();
+    }
+
+    /** 把几个栏目里符合条件的已发布内容编号都读进来 */
+    private IdPool loadPool(ContentQuery query) {
+        List<Integer> categoryIds = new ArrayList<>();
+        List<Long> contentIds = new ArrayList<>();
+        for (Category category : query.getCategories()) {
+            for (Long id : queryMapper.findPublishedIds(category.getTableName(), category.getId(), query)) {
+                categoryIds.add(category.getId());
+                contentIds.add(id);
+            }
+        }
+        return new IdPool(categoryIds.stream().mapToInt(Integer::intValue).toArray(),
+                contentIds.stream().mapToLong(Long::longValue).toArray());
     }
 
     /**
@@ -97,6 +171,15 @@ public class ContentQueryService {
         List<Content> items = filter == null ? contentService.byRefs(refs, categories)
                 : contentService.byRefsAnyStatus(refs, categories);
         return new PageResult<>(items, validPage, pageSize, total);
+    }
+
+    private List<ContentRef> byWords(ContentQuery query) {
+        if (query.getWords().isEmpty()) {
+            return List.of();
+        }
+        String relation = siteTables.tagRelation(query.getCategories().get(0).getSiteId());
+        return queryMapper.findByWords(relation, query, query.getCategories(), query.getOrder().getCode(),
+                query.getCount());
     }
 
     private List<ContentRef> byTags(ContentQuery query) {

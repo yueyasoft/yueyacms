@@ -20,7 +20,8 @@ import com.kaifa.cms.system.site.CurrentSite;
 import jakarta.servlet.http.HttpServletRequest;
 
 /**
- * 后台上传接口：图片和附件。填写内容时的缩略图、正文插图、图片字段都走这里，所以要求有"内容列表"的权限。
+ * 后台上传图片的接口。填写内容时的缩略图、正文插图、图片字段都走这里，所以要求有"内容列表"的权限。
+ * 附件（供人下载的文件）在 TusUploadController。
  * 成功返回 {"path": 存进数据库用的地址, "url": 浏览器显示用的地址}，失败返回 {"message": 原因}。
  */
 @RestController
@@ -46,16 +47,6 @@ public class UploadController {
         String path = uploadService.saveImage(currentSite.getId(), file, loginUser.getId());
         operateLog.record(MENU, "上传图片", path);
         return Map.of("path", path, "url", request.getContextPath() + path);
-    }
-
-    /** 上传附件。成功返回 {"path": 存进数据库用的地址, "url": 浏览器下载用的地址, "name": 上传时的文件名} */
-    @PostMapping("/admin/upload/file")
-    public Map<String, String> uploadFile(@RequestParam(required = false) MultipartFile file,
-            @RequestAttribute(LoginUser.SESSION_KEY) LoginUser loginUser, HttpServletRequest request) {
-        String path = uploadService.saveFile(currentSite.getId(), file, loginUser.getId());
-        operateLog.record(MENU, "上传附件", path);
-        String name = file.getOriginalFilename() == null ? "" : file.getOriginalFilename();
-        return Map.of("path", path, "url", request.getContextPath() + path, "name", name);
     }
 
     @ExceptionHandler(BusinessException.class)

@@ -28,7 +28,7 @@ public interface ContentMapper {
      * 表里还有 seo_title、summary、redirect_url 三个字段，是以前的「单独的网页标题」「摘要」「跳转网址」，
      * 现在不用了，留着是为了不删老数据。
      */
-    String BASE_COLUMNS = "id, category_id, title, short_title AS subtitle, keywords, description, cover, author,"
+    String BASE_COLUMNS = "id, category_id, title, short_title AS subtitle, keywords, folder, description, cover, author,"
             + " source, source_url, status, is_top AS top, is_recommend AS recommend, is_headline AS headline,"
             + " sort, publish_at, views, updated_at";
     /** 只碰这几个栏目的内容 */
@@ -38,6 +38,12 @@ public interface ContentMapper {
     String IN_CATEGORY = " category_id = #{categoryId}";
     /** 前台只看已发布的内容，这是它们共用的条件 */
     String PUBLISHED = " WHERE" + IN_CATEGORIES + " AND status = " + Content.STATUS_PUBLISHED;
+
+    /**
+     * 关键词那一列整理成"英文逗号隔开、没有空格"的样子，好用 FIND_IN_SET 按整个词去比
+     * （和 SpecialFolder.words 拆词的规则一致：中文逗号当英文逗号，空格去掉）
+     */
+    String KEYWORD_SET = "REPLACE(REPLACE(IFNULL(keywords, ''), '，', ','), ' ', '')";
 
     /** 后台列表的搜索和筛选条件：标题或副标题里的字、状态，哪项没填就不管哪项 */
     String FILTER = "<where>" + IN_CATEGORIES
@@ -127,7 +133,7 @@ public interface ContentMapper {
             @Param("limit") int limit);
 
     /** 生成网站地图用：已发布内容的编号和发布时间，从小到大，只要比 afterId 大的，一次最多 limit 个 */
-    @Select("<script>SELECT id AS content_id, publish_at FROM `${table}`" + PUBLISHED
+    @Select("<script>SELECT id AS content_id, publish_at, folder FROM `${table}`" + PUBLISHED
             + " AND id > #{afterId} ORDER BY id LIMIT #{limit}</script>")
     List<ContentRef> findPublishedRefsAfter(@Param("table") String table,
             @Param("categoryIds") Collection<Integer> categoryIds, @Param("afterId") long afterId,
@@ -146,12 +152,12 @@ public interface ContentMapper {
             @Param("categoryIds") Collection<Integer> categoryIds, @Param("id") long id);
 
     /** 新增一条内容，一律先是草稿。columns 和 values 是栏目自己的字段和它们的值，一一对应 */
-    @Insert("<script>INSERT INTO `${table}` (category_id, title, short_title, keywords, description, cover,"
+    @Insert("<script>INSERT INTO `${table}` (category_id, title, short_title, keywords, folder, description, cover,"
             + " author, source, source_url, is_recommend, is_headline, publish_at, status, is_top, sort,"
             + " created_by"
             + "<foreach collection='columns' item='column'>, `${column}`</foreach>"
             + ") VALUES (#{categoryId}, #{content.title}, #{content.subtitle}, #{content.keywords},"
-            + " #{content.description}, #{content.cover}, #{content.author}, #{content.source},"
+            + " #{content.folder}, #{content.description}, #{content.cover}, #{content.author}, #{content.source},"
             + " #{content.sourceUrl}, #{content.recommend}, #{content.headline},"
             + " #{content.publishAt}, "
             + Content.STATUS_DRAFT + ", #{content.top}, #{content.sort}, #{content.createdBy}"
@@ -166,13 +172,29 @@ public interface ContentMapper {
      * 置顶、推荐、头条、排序只在列表里改，发布时间第一次发布时自动记下，这里都不动；更新时间由数据库自动改成现在
      */
     @Update("<script>UPDATE `${table}` SET title = #{content.title}, short_title = #{content.subtitle},"
-            + " keywords = #{content.keywords}, description = #{content.description},"
+            + " keywords = #{content.keywords}, folder = #{content.folder},"
+            + " description = #{content.description},"
             + " cover = #{content.cover}, author = #{content.author}, source = #{content.source},"
             + " source_url = #{content.sourceUrl}"
             + "<foreach collection='fields' index='column' item='value'>, `${column}` = #{value}</foreach>"
             + " WHERE id = #{content.id} AND" + IN_CATEGORY + "</script>")
     int update(@Param("table") String table, @Param("categoryId") int categoryId,
             @Param("content") Content content, @Param("fields") Map<String, Object> fields);
+
+    /** 这个栏目里用了这个目录名的其他内容有几条（回收站里的也算），excludeId 是要排除的内容编号 */
+    @Select("SELECT COUNT(*) FROM `${table}` WHERE" + IN_CATEGORY + " AND folder = #{folder} AND id <> #{excludeId}")
+    int countFolder(@Param("table") String table, @Param("categoryId") int categoryId,
+            @Param("folder") String folder, @Param("excludeId") long excludeId);
+
+    /**
+     * 这个栏目里关键词含有 words 中任意一个词（整个词相同才算）的已发布内容的编号。words 不能是空的。
+     * 调用栏目里的内容变了以后，用它找出要重新生成的专题页
+     */
+    @Select("<script>SELECT id FROM `${table}` WHERE" + IN_CATEGORY + " AND status = " + Content.STATUS_PUBLISHED
+            + " AND (<foreach collection='words' item='word' separator=' OR '>FIND_IN_SET(#{word}, " + KEYWORD_SET
+            + ")</foreach>) ORDER BY id</script>")
+    List<Long> findPublishedIdsByKeywords(@Param("table") String table, @Param("categoryId") int categoryId,
+            @Param("words") Collection<String> words);
 
     /** 发布。发布时间只在第一次发布时记下，以后重新发布不变。回收站里的不能直接发布，要先恢复 */
     @Update("UPDATE `${table}` SET status = " + Content.STATUS_PUBLISHED

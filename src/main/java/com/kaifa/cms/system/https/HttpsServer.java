@@ -1,6 +1,8 @@
 package com.kaifa.cms.system.https;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 import org.apache.catalina.LifecycleState;
@@ -19,8 +21,9 @@ import org.springframework.stereotype.Component;
 /**
  * 程序自己对外提供 https，不靠别的软件转一道。
  * 平时的 http 端口是 server.port；这里另外开一个 https 端口（cms.https-port），
- * 访客用哪个域名来，就出示哪个站点的证书。证书在站点管理里上传（见 CertStore）。
- * 一张证书都没有时不开 https 端口；传了第一张才开，最后一张删了就关。
+ * 访客用哪个域名来，就出示哪个站点的证书。证书在站点管理里申请（见 CertIssuer），存放见 CertStore。
+ * 开了 https 的域名，http 来的会被跳到 https（见 HttpsRedirectFilter）。
+ * 一张证书都没有时不开 https 端口；有了第一张才开，最后一张删了就关。
  * 用 IP 当域名的站点：浏览器用 IP 访问时不会说自己要找哪个域名，所以有这样的站点时，认不出域名的都出示它的证书。
  */
 @Component
@@ -40,6 +43,8 @@ public class HttpsServer implements TomcatConnectorCustomizer {
     private Connector httpsConnector;
     /** https 端口没开成的原因（多半是端口被别的程序占着）；没有问题时为 null */
     private String problem;
+    /** 现在 https 端口上出示得了证书的域名；端口没开时是空的。每个请求都要查，所以放在内存里 */
+    private volatile Set<String> served = Set.of();
 
     public HttpsServer(CertStore certStore, @Value("${server.port}") int httpPort,
             @Value("${cms.https-port}") int httpsPort) {
@@ -62,7 +67,7 @@ public class HttpsServer implements TomcatConnectorCustomizer {
         open();
     }
 
-    /** 某个域名的证书传上来了（新传或者换新的）：马上生效，不用重启 */
+    /** 某个域名的证书存好了（新申请或者换新的）：马上生效，不用重启 */
     public synchronized void certificateSaved(String domain) {
         if (httpsConnector == null) {
             open();
@@ -72,6 +77,9 @@ public class HttpsServer implements TomcatConnectorCustomizer {
             AbstractHttp11Protocol<?> protocol = protocolOf(httpsConnector);
             protocol.addSslHostConfig(hostConfig(domain), true);
             protocol.setDefaultSSLHostConfigName(defaultDomain(certStore.domains()));
+            Set<String> domains = new HashSet<>(served);
+            domains.add(domain);
+            served = Set.copyOf(domains);
         } catch (RuntimeException e) {
             LOGGER.error("启用 {} 的证书出错", domain, e);
             problem = "启用 " + domain + " 的证书时出错：" + e.getMessage();
@@ -91,6 +99,11 @@ public class HttpsServer implements TomcatConnectorCustomizer {
         }, "https-reload");
         reload.setDaemon(true);
         reload.start();
+    }
+
+    /** 这个域名现在能不能用 https 访问（http 来的要不要跳过去） */
+    public boolean serves(String domain) {
+        return served.contains(domain);
     }
 
     /** https 端口现在是不是开着 */
@@ -127,6 +140,7 @@ public class HttpsServer implements TomcatConnectorCustomizer {
             LOGGER.error("关闭 https 端口出错", e);
         }
         httpsConnector = null;
+        served = Set.of();
     }
 
     /** 按现有的证书开 https 端口。没有证书就不开；开不成把原因记下来，http 照常用 */
@@ -148,6 +162,12 @@ public class HttpsServer implements TomcatConnectorCustomizer {
         connector.setMaxPostSize(httpConnector.getMaxPostSize());
         try {
             AbstractHttp11Protocol<?> protocol = protocolOf(connector);
+            // 同时能连多少人、能处理多少请求，和 http 端口用同一套设置（server.tomcat 下面那几项）
+            AbstractHttp11Protocol<?> http = protocolOf(httpConnector);
+            protocol.setMaxConnections(http.getMaxConnections());
+            protocol.setMaxThreads(http.getMaxThreads());
+            protocol.setMinSpareThreads(http.getMinSpareThreads());
+            protocol.setAcceptCount(http.getAcceptCount());
             protocol.setSSLEnabled(true);
             for (String domain : domains) {
                 protocol.addSslHostConfig(hostConfig(domain));
@@ -158,6 +178,7 @@ public class HttpsServer implements TomcatConnectorCustomizer {
                 throw new IllegalStateException("端口没有开起来");
             }
             httpsConnector = connector;
+            served = Set.copyOf(domains);
             LOGGER.info("https 端口 {} 已打开，有证书的域名：{}", httpsPort, domains);
         } catch (Exception e) {
             LOGGER.error("打开 https 端口 {} 出错", httpsPort, e);

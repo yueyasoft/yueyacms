@@ -87,7 +87,7 @@ public class PublishApiController {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("ok", true);
         result.put("id", content.getId());
-        result.put("url", urls.contentOf(target.getContentFolder(), content.getId()));
+        result.put("url", urls.content(content));
         if (publish && generate) {
             ContentChange change = generator.watch(target);
             generator.track(change, content.getId());
