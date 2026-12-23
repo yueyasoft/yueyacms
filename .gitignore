@@ -18,3 +18,7 @@ jingtai/
 
 # 手工打的压缩包
 *.rar
+
+# 录屏软件官网的模板和整站包，是另一个网站的东西，不进仓库
+template/www.yueyalp.com/
+docs/录屏软件模板包/
